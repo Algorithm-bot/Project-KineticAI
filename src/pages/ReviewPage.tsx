@@ -240,7 +240,7 @@ export function ReviewPage() {
 
           {/* Disclaimer */}
           <p className="text-center text-xs text-muted-foreground">
-            KineticAI is a fitness coaching tool, not a medical device.
+            SahiForm is a fitness coaching tool, not a medical device.
             Consult a physiotherapist before beginning a rehabilitation programme.
           </p>
         </div>

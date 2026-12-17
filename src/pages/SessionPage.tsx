@@ -110,7 +110,7 @@ export function SessionPage() {
           <div className="flex items-center gap-2">
             <Activity className="h-5 w-5 text-primary" />
             <span className="font-bold">
-              Kinetic<span className="text-primary">AI</span>
+              SahiForm
             </span>
           </div>
           <Separator orientation="vertical" className="h-5" />

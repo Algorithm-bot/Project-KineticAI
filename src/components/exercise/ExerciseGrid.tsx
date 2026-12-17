@@ -44,13 +44,13 @@ export function ExerciseGrid({ onSelect }: ExerciseGridProps) {
     <div className="space-y-6">
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+        <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground/50" />
         <input
           type="text"
           placeholder="Search exercises..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-xl border border-white/[0.06] bg-white/[0.03] py-3 pl-11 pr-4 text-sm outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-[var(--color-kinetic-cyan)]/30 focus:bg-white/[0.05]"
+          className="w-full rounded-xl border border-white/[0.06] bg-white/[0.03] py-3 pl-12 pr-4 text-base outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-[var(--color-light-green)]/30 focus:bg-white/[0.05]"
         />
       </div>
 
@@ -60,9 +60,9 @@ export function ExerciseGrid({ onSelect }: ExerciseGridProps) {
           <button
             key={cat.key}
             onClick={() => setActiveCategory(cat.key)}
-            className={`rounded-lg px-4 py-1.5 text-xs font-medium tracking-wide transition-all duration-200 ${
+            className={`rounded-lg px-4 py-2 text-sm font-medium tracking-wide transition-all duration-200 ${
               activeCategory === cat.key
-                ? 'bg-[var(--color-kinetic-cyan)] text-[#0a0a0f] shadow-[0_0_15px_rgba(6,182,212,0.2)]'
+                ? 'bg-[var(--color-light-green)] text-[#141814] shadow-[0_0_15px_rgba(168,230,168,0.3)]'
                 : 'border border-white/[0.06] text-muted-foreground hover:border-white/[0.12] hover:text-foreground'
             }`}
           >

@@ -25,6 +25,6 @@ export const useSettingsStore = create<SettingsState>()(
       setVoiceCoaching: (enabled) => set({ voiceCoaching: enabled }),
       setCameraDeviceId: (deviceId) => set({ cameraDeviceId: deviceId }),
     }),
-    { name: 'kineticai-settings' },
+    { name: 'sahiform-settings' },
   ),
 );

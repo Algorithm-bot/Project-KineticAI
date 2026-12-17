@@ -28,9 +28,9 @@ export function HomePage() {
       <nav className="fixed top-0 right-0 left-0 z-50 glass-strong">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
           <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-[var(--color-kinetic-cyan)]" />
+            <Activity className="h-5 w-5 text-[var(--color-light-green)]" />
             <span className="font-heading text-base font-bold tracking-tight">
-              Kinetic<span className="text-[var(--color-kinetic-cyan)]">AI</span>
+              SahiForm
             </span>
           </div>
           <div className="flex items-center gap-1">
@@ -84,7 +84,7 @@ export function HomePage() {
                       addRecent(recent.id, recent.name);
                       navigate(`/session/${recent.id}`);
                     }}
-                    className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--color-kinetic-cyan)]/30 hover:bg-white/[0.06]"
+                    className="rounded-lg border border-white/[0.06] bg-white/[0.03] px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--color-light-green)]/30 hover:bg-white/[0.06]"
                   >
                     {recent.name}
                   </motion.button>
@@ -100,10 +100,10 @@ export function HomePage() {
             viewport={{ once: true }}
             className="mb-6"
           >
-            <h2 className="font-heading text-2xl font-bold tracking-tight">
+            <h2 className="font-heading text-3xl font-bold tracking-tight">
               Exercise Library
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-base text-muted-foreground">
               Select an exercise to start your session
             </p>
           </motion.div>
@@ -117,7 +117,7 @@ export function HomePage() {
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Activity className="h-3.5 w-3.5" />
-            <span>KineticAI — Built by Ninjacode911</span>
+            <span>SahiForm — Built by Ninjacode911</span>
           </div>
           <p className="text-xs text-muted-foreground/50">
             All processing runs on your device. No data ever leaves your browser.

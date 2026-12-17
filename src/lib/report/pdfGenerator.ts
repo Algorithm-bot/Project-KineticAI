@@ -48,7 +48,7 @@ export async function generateSessionPDF(data: SessionReportData): Promise<void>
     content: [
       // Header
       {
-        text: 'KineticAI — Session Report',
+        text: 'SahiForm — Session Report',
         fontSize: 22,
         bold: true,
         color: '#111827',
@@ -154,7 +154,7 @@ export async function generateSessionPDF(data: SessionReportData): Promise<void>
 
       // Disclaimer
       {
-        text: 'Disclaimer: KineticAI is a fitness coaching tool, not a medical device. Consult a physiotherapist before beginning a rehabilitation programme.',
+        text: 'Disclaimer: SahiForm is a fitness coaching tool, not a medical device. Consult a physiotherapist before beginning a rehabilitation programme.',
         fontSize: 8,
         color: '#9ca3af',
         margin: [0, 20, 0, 0] as [number, number, number, number],
@@ -167,5 +167,5 @@ export async function generateSessionPDF(data: SessionReportData): Promise<void>
   };
 
   const pdf = pdfMake.createPdf(docDefinition);
-  pdf.download(`kineticai-${exercise.id}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  pdf.download(`sahiform-${exercise.id}-${new Date().toISOString().slice(0, 10)}.pdf`);
 }

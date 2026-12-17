@@ -32,7 +32,7 @@ export function HeroSection() {
       <div className="grid-bg noise-overlay absolute inset-0" />
 
       {/* Radial glow behind silhouette */}
-      <div className="absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(6,182,212,0.08)_0%,transparent_70%)]" />
+      <div className="absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(168,230,168,0.08)_0%,transparent_70%)]" />
 
       {/* Wireframe body silhouette */}
       <motion.div
@@ -49,7 +49,7 @@ export function HeroSection() {
               y1={JOINTS[a].y}
               x2={JOINTS[b].x}
               y2={JOINTS[b].y}
-              stroke="#06b6d4"
+              stroke="#a8e6a8"
               strokeWidth="0.5"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={{ pathLength: 1, opacity: 0.4 }}
@@ -62,7 +62,7 @@ export function HeroSection() {
               cx={joint.x}
               cy={joint.y}
               r="1.5"
-              fill="#06b6d4"
+              fill="#a8e6a8"
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 0.8 }}
               transition={{ duration: 0.3, delay: 0.4 + joint.delay }}
@@ -81,9 +81,9 @@ export function HeroSection() {
           transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
           className="mb-6 flex items-center gap-2"
         >
-          <Activity className="h-5 w-5 text-[var(--color-kinetic-cyan)]" />
-          <span className="text-sm font-medium tracking-[0.2em] uppercase text-[var(--color-kinetic-cyan)]">
-            KineticAI
+          <Activity className="h-5 w-5 text-[var(--color-light-green)]" />
+          <span className="text-sm font-medium tracking-[0.2em] uppercase text-[var(--color-light-green)]">
+            SahiForm
           </span>
         </motion.div>
 
@@ -94,7 +94,7 @@ export function HeroSection() {
           className="max-w-3xl font-heading text-5xl font-bold leading-[1.1] tracking-tight md:text-7xl"
         >
           Your body.{' '}
-          <span className="kinetic-gradient-text">Tracked in real-time.</span>{' '}
+          <span className="light-green-gradient-text">Tracked in real-time.</span>{' '}
           Coached by AI.
         </motion.h1>
 
@@ -116,7 +116,7 @@ export function HeroSection() {
         >
           <a
             href="#exercises"
-            className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-kinetic-cyan)] to-[var(--color-kinetic-emerald)] px-8 py-3 text-sm font-semibold text-[#0a0a0f] transition-all hover:shadow-[0_0_30px_rgba(6,182,212,0.3)]"
+            className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-light-green)] to-[var(--color-light-green-bright)] px-8 py-3 text-sm font-semibold text-[#141814] transition-all hover:shadow-[0_0_30px_rgba(168,230,168,0.4)]"
           >
             Start Training
             <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />

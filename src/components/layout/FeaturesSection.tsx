@@ -7,33 +7,33 @@ const FEATURES = [
     icon: Zap,
     title: 'Real-Time Tracking',
     description: '33 keypoints tracked at 30+ FPS using MediaPipe. Sub-20ms inference directly in your browser.',
-    gradient: 'from-cyan-500/20 to-cyan-500/5',
-    iconColor: 'text-cyan-400',
-    borderColor: 'hover:border-cyan-500/30',
+    gradient: 'from-[var(--color-light-green)/20] to-[var(--color-light-green)/5]',
+    iconColor: 'text-[var(--color-light-green)]',
+    borderColor: 'hover:border-[var(--color-light-green)]/30',
   },
   {
     icon: Brain,
     title: 'AI Coaching',
     description: 'Gemini-powered coaching feedback after every set. Rep counting, form scoring, and fatigue detection.',
-    gradient: 'from-violet-500/20 to-violet-500/5',
-    iconColor: 'text-violet-400',
-    borderColor: 'hover:border-violet-500/30',
+    gradient: 'from-[var(--color-light-green-bright)/20] to-[var(--color-light-green-bright)/5]',
+    iconColor: 'text-[var(--color-light-green-bright)]',
+    borderColor: 'hover:border-[var(--color-light-green-bright)]/30',
   },
   {
     icon: Shield,
     title: 'Privacy-First',
     description: 'Zero data leaves your device. All inference runs client-side. No server, no uploads, no tracking.',
-    gradient: 'from-emerald-500/20 to-emerald-500/5',
-    iconColor: 'text-emerald-400',
-    borderColor: 'hover:border-emerald-500/30',
+    gradient: 'from-[var(--color-white)/15] to-[var(--color-white)/3]',
+    iconColor: 'text-[var(--color-white)]',
+    borderColor: 'hover:border-[var(--color-white)]/20',
   },
   {
     icon: DollarSign,
     title: 'Completely Free',
     description: 'No subscription, no sign-up, no app download. Open a browser tab and start training immediately.',
-    gradient: 'from-amber-500/20 to-amber-500/5',
-    iconColor: 'text-amber-400',
-    borderColor: 'hover:border-amber-500/30',
+    gradient: 'from-[var(--color-light-green-dark)/20] to-[var(--color-light-green-dark)/5]',
+    iconColor: 'text-[var(--color-light-green-dark)]',
+    borderColor: 'hover:border-[var(--color-light-green-dark)]/30',
   },
 ];
 
@@ -48,8 +48,8 @@ export function FeaturesSection() {
           transition={{ duration: 0.6 }}
           className="mb-12 text-center"
         >
-          <p className="text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-kinetic-cyan)]">
-            Why KineticAI
+          <p className="text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-light-green)]">
+            Why SahiForm
           </p>
           <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight md:text-4xl">
             Clinical-grade motion analysis.
