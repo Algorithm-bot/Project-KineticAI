@@ -158,7 +158,7 @@ export const useNutritionStore = create<NutritionState>()(
       },
     }),
     {
-      name: 'sahiform-nutrition',
+      name: 'fitai-nutrition',
       partialize: (state) => ({
         meals: state.meals,
         targets: state.targets,

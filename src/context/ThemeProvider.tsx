@@ -13,7 +13,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children, defaultTheme = 'system' }: { children: ReactNode; defaultTheme?: Theme }) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
-      return (localStorage.getItem('sahiform-theme') as Theme) || defaultTheme;
+      return (localStorage.getItem('fitai-theme') as Theme) || defaultTheme;
     }
     return defaultTheme;
   });
@@ -35,7 +35,7 @@ export function ThemeProvider({ children, defaultTheme = 'system' }: { children:
 
     root.classList.add(resolved);
     setResolvedTheme(resolved);
-    localStorage.setItem('sahiform-theme', theme);
+    localStorage.setItem('fitai-theme', theme);
   }, [theme]);
 
   // Listen for system theme changes

@@ -64,7 +64,7 @@ Speaks coaching cues aloud using the browser's built-in Web Speech API:
 The Gemini API call sends only aggregated statistics:
 - Exercise name, rep count, angle averages, symmetry percentages
 - **Never** sends: video frames, images, raw landmarks, names, or any PII
-- This makes SahiForm inherently GDPR-compliant for the AI coaching feature
+- This makes FitAI inherently GDPR-compliant for the AI coaching feature
 
 ---
 

@@ -10,7 +10,7 @@ interface DashboardState extends DashboardData {
   computeStats: () => void;
 }
 
-const STREAK_STORAGE_KEY = 'sahiform-streak';
+const STREAK_STORAGE_KEY = 'fitai-streak';
 
 function saveStreakData(data: StreakData) {
   localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(data));
@@ -211,7 +211,7 @@ export const useDashboardStore = create<DashboardState>()(
       },
     }),
     {
-      name: 'sahiform-dashboard',
+      name: 'fitai-dashboard',
       partialize: (state) => ({
         todayStats: state.todayStats,
         weeklyProgress: state.weeklyProgress,

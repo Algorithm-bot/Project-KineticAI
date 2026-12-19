@@ -31,7 +31,7 @@ export function HomePage() {
             <div className="p-2 rounded-xl bg-primary/10">
               <Activity className="h-5 w-5 text-primary" />
             </div>
-            <span className="font-display text-lg font-bold">SahiForm</span>
+            <span className="font-display text-lg font-bold">FitAI</span>
           </div>
           <button
             onClick={() => navigate('/settings')}
@@ -138,7 +138,7 @@ export function HomePage() {
         <div className="container-wide flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-caption text-muted-foreground">
             <Activity className="h-4 w-4" />
-            <span>SahiForm — Built with care</span>
+            <span>FitAI — Built with care</span>
           </div>
           <p className="text-caption text-muted-foreground/50">
             All processing runs on your device. No data ever leaves your browser.

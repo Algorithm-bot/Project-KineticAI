@@ -1,6 +1,6 @@
 <div align="center">
 
-# SahiForm
+# FitAI
 
 **Real-Time AI Form Coaching — Entirely In Your Browser**
 
@@ -20,7 +20,7 @@
 
 ## Overview
 
-SahiForm is a production-grade, browser-native AI fitness coaching platform built entirely without a backend. It uses Google MediaPipe to track 33 body keypoints at 30+ FPS directly in the browser via WebAssembly, then runs a full analysis pipeline — rep counting, 5-component form scoring, fatigue detection, and AI coaching — entirely client-side.
+FitAI is a production-grade, browser-native AI fitness coaching platform built entirely without a backend. It uses Google MediaPipe to track 33 body keypoints at 30+ FPS directly in the browser via WebAssembly, then runs a full analysis pipeline — rep counting, 5-component form scoring, fatigue detection, and AI coaching — entirely client-side.
 
 **What makes this different from typical fitness apps:**
 - **Zero backend** — MediaPipe runs as WASM in-browser; no video or pose data ever leaves the device.

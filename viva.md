@@ -1,8 +1,8 @@
-# SahiForm Project Viva Questions and Answers
+# FitAI Project Viva Questions and Answers
 
 ## 1. What does this application do?
 
-SahiForm is a real-time AI fitness coaching platform that helps users perform exercises with better form. It uses a camera and MediaPipe pose detection to identify body landmarks, calculate joint angles, count repetitions, score form, and provide coaching feedback. The app also includes workout planning, nutrition tracking, session history, voice cues, and downloadable PDF reports. Most of the exercise analysis happens directly inside the browser.
+FitAI is a real-time AI fitness coaching platform that helps users perform exercises with better form. It uses a camera and MediaPipe pose detection to identify body landmarks, calculate joint angles, count repetitions, score form, and provide coaching feedback. The app also includes workout planning, nutrition tracking, session history, voice cues, and downloadable PDF reports. Most of the exercise analysis happens directly inside the browser.
 
 ## 2. What problem does the project solve?
 
@@ -170,7 +170,7 @@ Pdfmake provides a structured, reusable document definition rather than dependin
 
 ## 44. How is the application made installable?
 
-The Vite PWA plugin adds a web app manifest and service worker configuration. The manifest defines the application name, icons, theme colors, portrait mode, and start URL. The service worker precaches application assets and caches MediaPipe CDN models and JavaScript bundles for offline or repeated use. This allows supported browsers to install SahiForm like an app.
+The Vite PWA plugin adds a web app manifest and service worker configuration. The manifest defines the application name, icons, theme colors, portrait mode, and start URL. The service worker precaches application assets and caches MediaPipe CDN models and JavaScript bundles for offline or repeated use. This allows supported browsers to install FitAI like an app.
 
 ## 45. Does the app work offline?
 

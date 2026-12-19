@@ -35,6 +35,6 @@ export const useSettingsStore = create<SettingsState>()(
       setCameraDeviceId: (deviceId) => set({ cameraDeviceId: deviceId }),
       setTheme: (theme) => set({ theme }),
     }),
-    { name: 'sahiform-settings' },
+    { name: 'fitai-settings' },
   ),
 );

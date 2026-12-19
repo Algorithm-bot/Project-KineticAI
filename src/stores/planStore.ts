@@ -62,7 +62,7 @@ export const usePlanStore = create<PlanState>()(
       },
     }),
     {
-      name: 'sahiform-plan',
+      name: 'fitai-plan',
       partialize: (state) => ({
         progressivePlan: state.progressivePlan,
         currentWeek: state.currentWeek,

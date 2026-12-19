@@ -51,6 +51,6 @@ export const useHistoryStore = create<HistoryState>()(
 
       clearHistory: () => set({ recentExercises: [], sessionHistory: [] }),
     }),
-    { name: 'sahiform-history' },
+    { name: 'fitai-history' },
   ),
 );

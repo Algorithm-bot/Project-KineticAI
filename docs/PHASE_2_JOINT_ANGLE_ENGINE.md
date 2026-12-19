@@ -16,7 +16,7 @@ Transform raw MediaPipe 33-keypoint landmark data into clinically meaningful joi
 
 ### Core File: `src/lib/analysis/jointAngleEngine.ts`
 
-The Joint Angle Engine is the analytical core of SahiForm. Every frame, it takes normalized landmark coordinates (0-1) from MediaPipe and computes joint angles using the law of cosines, outputting a structured array of `JointAngle` objects.
+The Joint Angle Engine is the analytical core of FitAI. Every frame, it takes normalized landmark coordinates (0-1) from MediaPipe and computes joint angles using the law of cosines, outputting a structured array of `JointAngle` objects.
 
 ### Functions Implemented
 

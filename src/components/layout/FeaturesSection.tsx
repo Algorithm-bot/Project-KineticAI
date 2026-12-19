@@ -58,7 +58,7 @@ export function FeaturesSection() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="text-display-md text-foreground mb-4">Why SahiForm?</h2>
+          <h2 className="text-display-md text-foreground mb-4">Why FitAI?</h2>
           <p className="text-body text-muted-foreground max-w-2xl mx-auto">
             Everything you need to train with confidence — from your first rep to your next PR.
           </p>

@@ -274,7 +274,7 @@ export const useAuthStore = create<AuthStore>()(
       },
     }),
     {
-      name: 'sahiform-auth',
+      name: 'fitai-auth',
       // Note: JSON serialization turns Date fields (createdAt, updatedAt) into strings on reload
       // Only persist user profile data, NOT isAuthenticated - that must come from Firebase auth state
       partialize: (state) => ({

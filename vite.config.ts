@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'robots.txt'],
       manifest: {
-        name: 'SahiForm',
-        short_name: 'SahiForm',
+        name: 'FitAI',
+        short_name: 'FitAI',
         description: 'Real-time AI form coaching — track your form, count reps, get coached by AI, entirely in your browser',
         theme_color: '#a8e6a8',
         background_color: '#141814',
