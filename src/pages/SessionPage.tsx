@@ -51,6 +51,14 @@ export function SessionPage() {
     jointAnglesRef,
   });
 
+  // Reset session when exercise changes (e.g., navigating from bicep-curl to squat)
+  const resetSession = useSessionStore((s) => s.resetSession);
+  useEffect(() => {
+    if (exerciseId) {
+      resetSession();
+    }
+  }, [exerciseId, resetSession]);
+
   // AI Coaching
   const aiCoachingEnabled = useSettingsStore((s) => s.aiCoaching);
   useAICoaching({
