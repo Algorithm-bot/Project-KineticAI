@@ -19,6 +19,21 @@ export function AuthGuard({
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Navigation effects - always called, logic inside
+  useEffect(() => {
+    if (isLoading) return;
+    if (requireAuth && !isAuthenticated) {
+      navigate('/auth', { replace: true, state: { from: location.pathname } });
+    }
+  }, [isLoading, isAuthenticated, requireAuth, navigate, location.pathname]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (requireOnboarding && isAuthenticated && user && !user.hasCompletedOnboarding) {
+      navigate('/onboarding', { replace: true });
+    }
+  }, [isLoading, isAuthenticated, user, requireOnboarding, navigate]);
+
   // Show loading screen while auth initializes
   if (isLoading) {
     return (
@@ -45,19 +60,13 @@ export function AuthGuard({
     );
   }
 
-  // Not authenticated - redirect to auth page (unless we're already on auth/onboarding)
+  // Not authenticated - show nothing (redirect handled by effect)
   if (requireAuth && !isAuthenticated) {
-    useEffect(() => {
-      navigate('/auth', { replace: true, state: { from: location.pathname } });
-    }, [navigate, location.pathname]);
     return null;
   }
 
-  // Authenticated but needs onboarding - redirect to onboarding
+  // Authenticated but needs onboarding - show nothing (redirect handled by effect)
   if (requireOnboarding && isAuthenticated && user && !user.hasCompletedOnboarding) {
-    useEffect(() => {
-      navigate('/onboarding', { replace: true });
-    }, [navigate]);
     return null;
   }
 
@@ -69,6 +78,13 @@ export function AuthGuard({
 export function PublicGuard({ children }: { children: ReactNode }) {
   const { isLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (isAuthenticated) {
+      navigate('/', { replace: true });
+    }
+  }, [isLoading, isAuthenticated, navigate]);
 
   if (isLoading) {
     return (
@@ -90,9 +106,6 @@ export function PublicGuard({ children }: { children: ReactNode }) {
   }
 
   if (isAuthenticated) {
-    useEffect(() => {
-      navigate('/', { replace: true });
-    }, [navigate]);
     return null;
   }
 
@@ -103,6 +116,20 @@ export function PublicGuard({ children }: { children: ReactNode }) {
 export function OnboardingGuard({ children }: { children: ReactNode }) {
   const { isLoading, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) {
+      navigate('/auth', { replace: true });
+    }
+  }, [isLoading, isAuthenticated, navigate]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (user?.hasCompletedOnboarding) {
+      navigate('/', { replace: true });
+    }
+  }, [isLoading, user, navigate]);
 
   if (isLoading) {
     return (
@@ -123,17 +150,7 @@ export function OnboardingGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!isAuthenticated) {
-    useEffect(() => {
-      navigate('/auth', { replace: true });
-    }, [navigate]);
-    return null;
-  }
-
-  if (user?.hasCompletedOnboarding) {
-    useEffect(() => {
-      navigate('/', { replace: true });
-    }, [navigate]);
+  if (!isAuthenticated || user?.hasCompletedOnboarding) {
     return null;
   }
 

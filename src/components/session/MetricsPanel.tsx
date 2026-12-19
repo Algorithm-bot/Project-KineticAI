@@ -7,7 +7,7 @@ import { formatTime } from '@/lib/utils/formatters';
 import { Activity, Target, Timer, TrendingUp, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
-const MotionCard = motion(Card);
+const MotionCard = motion.create(Card);
 
 const severityStyles = {
   critical: { bg: 'bg-error/10', border: 'border-error/20', icon: 'text-error' },

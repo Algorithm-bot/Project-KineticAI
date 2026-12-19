@@ -102,35 +102,6 @@
   --color-sidebar-ring: #00E676;
 }
 
-/*
-  Color Palette - Dark-first, minimalist, high-craft
-
-  Dark Mode (default):
-  - Background: Deep charcoal #0A0D0A (near-black with green undertone)
-  - Surface: #111511 (subtle elevation)
-  - Surface Elevated: #161B16 (modals, cards)
-  - Border: #1E241E (hairline, 8% opacity accent)
-  - Primary: #00E676 (electric lime - energetic, fitness-forward)
-  - Primary Muted: #00E6761A (8% opacity)
-  - Text Primary: #F0F4F0 (warm off-white)
-  - Text Secondary: #8A9A8A (muted green-gray)
-  - Text Muted: #5A6A5A (subtle)
-  - Accent Coral: #FF6B4A (warnings, destructive)
-  - Accent Blue: #00B4D8 (info, secondary actions)
-  - Accent Amber: #FFB800 (warnings, streaks)
-
-  Light Mode:
-  - Background: #F5FAF5 (soft off-white with green tint)
-  - Surface: #FFFFFF (pure white)
-  - Surface Elevated: #EEF4EE
-  - Border: #D8E8D8 (15% opacity primary)
-  - Primary: #00B85C (deeper electric lime for contrast)
-  - Primary Muted: #00B85C1A
-  - Text Primary: #1A241A (deep charcoal)
-  - Text Secondary: #4A6A4A
-  - Text Muted: #7A9A7A
-*/
-
 :root {
   /* Dark mode - default */
   --color-bg: #0A0D0A;
@@ -517,7 +488,7 @@
   /* Typography scale */
   .text-display-xl {
     font-family: var(--font-display);
-    font-size: 3rem; /* 48px */
+    font-size: 3rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -525,7 +496,7 @@
 
   .text-display-lg {
     font-family: var(--font-display);
-    font-size: 2.25rem; /* 36px */
+    font-size: 2.25rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
@@ -533,7 +504,7 @@
 
   .text-display-md {
     font-family: var(--font-display);
-    font-size: 1.875rem; /* 30px */
+    font-size: 1.875rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
@@ -541,7 +512,7 @@
 
   .text-display-sm {
     font-family: var(--font-display);
-    font-size: 1.5rem; /* 24px */
+    font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -549,7 +520,7 @@
 
   .text-heading-xl {
     font-family: var(--font-display);
-    font-size: 1.25rem; /* 20px */
+    font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -557,7 +528,7 @@
 
   .text-heading-lg {
     font-family: var(--font-display);
-    font-size: 1.125rem; /* 18px */
+    font-size: 1.125rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -565,7 +536,7 @@
 
   .text-heading-md {
     font-family: var(--font-display);
-    font-size: 1rem; /* 16px */
+    font-size: 1rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -573,29 +544,29 @@
 
   .text-heading-sm {
     font-family: var(--font-display);
-    font-size: 0.875rem; /* 14px */
+    font-size: 0.875rem;
     font-weight: 500;
     letter-spacing: 0.02em;
     line-height: 1.2;
   }
 
   .text-body-lg {
-    font-size: 1.125rem; /* 18px */
+    font-size: 1.125rem;
     line-height: 1.6;
   }
 
   .text-body {
-    font-size: 1rem; /* 16px */
+    font-size: 1rem;
     line-height: 1.6;
   }
 
   .text-body-sm {
-    font-size: 0.875rem; /* 14px */
+    font-size: 0.875rem;
     line-height: 1.6;
   }
 
   .text-caption {
-    font-size: 0.75rem; /* 12px */
+    font-size: 0.75rem;
     line-height: 1.4;
     letter-spacing: 0.02em;
   }
@@ -701,7 +672,7 @@
 @layer components {
   /* Page container */
   .page-container {
-    @apply min-h-screen bg-background;
+    @apply min-h-screen bg-background overflow-x-hidden;
   }
 
   .page-header {
@@ -709,7 +680,7 @@
   }
 
   .page-content {
-    @apply px-4 py-4 sm:px-6 sm:py-6;
+    @apply px-4 py-4 pb-24 sm:px-6 sm:py-6 sm:pb-6;
   }
 
   .page-content-narrow {
@@ -754,8 +725,8 @@
     outline: none;
     background-color: var(--color-primary);
     color: var(--color-primary-text);
-    height: 2.75rem;
-    padding: 0 1.25rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
   }
   .btn-primary:hover {
@@ -784,8 +755,8 @@
     outline: none;
     background-color: var(--color-primary);
     color: var(--color-primary-text);
-    height: 3rem;
-    padding: 0 1.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
     font-size: 1rem;
   }
   .btn-primary-lg:hover {
@@ -814,8 +785,8 @@
     outline: none;
     background-color: var(--color-secondary);
     color: var(--color-secondary-foreground);
-    height: 2.75rem;
-    padding: 0 1.25rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
     border: 1px solid var(--color-border);
   }
@@ -844,8 +815,8 @@
     transition: transform 100ms ease-out, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
     outline: none;
     background-color: transparent;
-    height: 2.75rem;
-    padding: 0 1.25rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
   }
   .btn-ghost:hover {
@@ -873,8 +844,8 @@
     transition: transform 100ms ease-out, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
     outline: none;
     background-color: transparent;
-    height: 2.25rem;
-    padding: 0 1rem;
+    min-height: 2.25rem;
+    padding: 0.375rem 1rem;
     font-size: 0.75rem;
   }
   .btn-ghost-sm:hover {
@@ -953,8 +924,8 @@
     outline: none;
     background-color: color-mix(in srgb, var(--color-destructive) 10%, transparent);
     color: var(--color-destructive);
-    height: 2.75rem;
-    padding: 0 1.25rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
     border: 1px solid color-mix(in srgb, var(--color-destructive) 20%, transparent);
   }
@@ -984,8 +955,8 @@
     outline: none;
     border: 1px solid var(--color-border);
     background-color: transparent;
-    height: 2.75rem;
-    padding: 0 1.25rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
   }
   .btn-outline:hover {
@@ -1178,7 +1149,7 @@
   }
 
   .bottom-nav-item {
-    @apply flex flex-col items-center gap-1 px-3 py-2.5 text-caption font-medium transition-colors duration-150;
+    @apply flex flex-col items-center gap-1 px-1.5 sm:px-3 py-2 text-caption font-medium transition-colors duration-150 whitespace-nowrap;
   }
 
   .bottom-nav-item-active {
@@ -1190,7 +1161,7 @@
   }
 
   .bottom-nav-icon {
-    @apply size-6 transition-transform duration-150;
+    @apply size-5 sm:size-6 transition-transform duration-150;
   }
 
   .bottom-nav-item-active .bottom-nav-icon {

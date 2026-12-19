@@ -108,7 +108,7 @@ export function AuthPage() {
             transition={{ delay: 0.2, duration: 0.4 }}
             className="font-display text-3xl font-bold tracking-tight text-foreground"
           >
-            KineticAI
+            SahiForm
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 10 }}

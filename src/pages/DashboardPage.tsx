@@ -104,17 +104,17 @@ export function DashboardPage() {
     <div className="page-container">
       {/* Header */}
       <header className="page-header">
-        <div className="container-wide flex items-center justify-between">
-          <div>
-            <h1 className="text-display-sm text-foreground">{greeting}, {userName}</h1>
+        <div className="container-wide flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-display-sm text-foreground truncate">{greeting}, {userName}</h1>
             <p className="text-body-sm text-muted-foreground mt-1">
-              {todayStats ? 'Here\'s your progress today' : 'Start your first workout to see stats'}
+              {todayStats ? "Here's your progress today" : 'Start your first workout to see stats'}
             </p>
           </div>
           <button
             onClick={refreshDashboard}
             disabled={isLoading}
-            className="btn-icon relative"
+            className="btn-icon relative shrink-0"
             aria-label="Refresh dashboard"
           >
             <Activity className={cn('h-5 w-5', isLoading && 'animate-spin')} />
@@ -153,11 +153,13 @@ export function DashboardPage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.16 }}
-            className="card"
+            className="card overflow-hidden"
           >
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="section-title">Weekly Progress</h2>
-              <MetricSelector selectedMetric={selectedMetric} onChange={setSelectedMetric} />
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6">
+              <h2 className="section-title shrink-0">Weekly Progress</h2>
+              <div className="w-full sm:w-auto overflow-x-auto pb-1 -mx-1 px-1">
+                <MetricSelector selectedMetric={selectedMetric} onChange={setSelectedMetric} />
+              </div>
             </div>
             <WeeklyProgressChart
               weeklyProgress={chartData}
