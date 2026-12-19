@@ -14,7 +14,11 @@ interface SessionRecord {
   totalReps: number;
   avgFormScore: number;
   bestRepScore: number;
+  worstRepScore: number;
   durationSeconds: number;
+  caloriesBurned?: number;
+  fatigueDetected?: boolean;
+  fatigueOnsetRep?: number | null;
 }
 
 interface HistoryState {

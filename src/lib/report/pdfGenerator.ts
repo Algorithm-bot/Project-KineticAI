@@ -1,6 +1,7 @@
 import type { RepLog } from '@/types/session';
 import type { ExerciseConfig } from '@/types/exercise';
 import { formatTime } from '@/lib/utils/formatters';
+import { formatCalories } from '@/lib/analysis/calorieCalculator';
 
 interface SessionReportData {
   exercise: ExerciseConfig;
@@ -10,6 +11,8 @@ interface SessionReportData {
   avgFormScore: number;
   bestRepScore: number;
   worstRepScore: number;
+  caloriesBurned?: number;
+  fatigueOnset?: number | null;
   aiCoaching: string | null;
 }
 
@@ -33,6 +36,8 @@ export async function generateSessionPDF(data: SessionReportData): Promise<void>
     avgFormScore,
     bestRepScore,
     worstRepScore,
+    caloriesBurned,
+    fatigueOnset,
     aiCoaching,
   } = data;
 
@@ -71,19 +76,21 @@ export async function generateSessionPDF(data: SessionReportData): Promise<void>
       {
         table: {
           headerRows: 1,
-          widths: ['*', '*', '*', '*'],
+          widths: ['*', '*', '*', '*', '*'],
           body: [
             [
               { text: 'Total Reps', bold: true, color: '#374151' },
               { text: 'Sets', bold: true, color: '#374151' },
               { text: 'Duration', bold: true, color: '#374151' },
               { text: 'Avg Form Score', bold: true, color: '#374151' },
+              { text: 'Calories', bold: true, color: '#374151' },
             ],
             [
               String(repLog.length),
               String(totalSets),
               formatTime(durationSeconds),
               `${avgFormScore}/100`,
+              caloriesBurned ? formatCalories(caloriesBurned) : 'N/A',
             ],
           ],
         },
@@ -91,11 +98,12 @@ export async function generateSessionPDF(data: SessionReportData): Promise<void>
         margin: [0, 0, 0, 16] as [number, number, number, number],
       },
 
-      // Best/Worst rep
+      // Best/Worst rep and fatigue
       {
         columns: [
           { width: '*', text: `Best Rep: ${bestRepScore}/100` },
           { width: '*', text: `Worst Rep: ${worstRepScore}/100` },
+          { width: '*', text: fatigueOnset ? `Fatigue at Rep ${fatigueOnset}` : 'No fatigue detected' },
         ],
         margin: [0, 0, 0, 20] as [number, number, number, number],
       },

@@ -1,9 +1,19 @@
+import { motion } from 'framer-motion';
 import { useSessionStore } from '@/stores/sessionStore';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { getScoreColor } from '@/lib/utils/formatters';
 import { formatTime } from '@/lib/utils/formatters';
-import { Activity, Target, Timer, TrendingUp } from 'lucide-react';
+import { Activity, Target, Timer, TrendingUp, Circle } from 'lucide-react';
+import { cn } from '@/lib/utils/cn';
+
+const MotionCard = motion(Card);
+
+const severityStyles = {
+  critical: { bg: 'bg-error/10', border: 'border-error/20', icon: 'text-error' },
+  warning: { bg: 'bg-warning/10', border: 'border-warning/20', icon: 'text-warning' },
+  info: { bg: 'bg-info/10', border: 'border-info/20', icon: 'text-info' },
+};
 
 export function MetricsPanel() {
   const repCount = useSessionStore((s) => s.repCount);
@@ -13,42 +23,47 @@ export function MetricsPanel() {
   const currentCue = useSessionStore((s) => s.currentCue);
   const status = useSessionStore((s) => s.status);
 
+  const scoreColor = status === 'active' ? getScoreColor(currentFormScore) : 'text-muted-foreground';
+
+  const cueStyle = currentCue ? severityStyles[currentCue.severity] : severityStyles.info;
+
   return (
-    <div className="flex h-full flex-col gap-4 p-4">
+    <div className="flex h-full flex-col gap-3 p-4">
       {/* Rep Counter — large, visible from 2m away */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Card className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+        <CardHeader className="pb-2 relative z-10">
+          <CardTitle className="flex items-center gap-2 text-caption text-muted-foreground">
             <Target className="h-4 w-4" />
             Reps
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="text-6xl font-bold tabular-nums">{repCount}</p>
+        <CardContent className="relative z-10">
+          <p className="font-display text-6xl font-bold tabular-nums text-foreground">{repCount}</p>
         </CardContent>
       </Card>
 
       {/* Form Score */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
+          <CardTitle className="flex items-center gap-2 text-caption text-muted-foreground">
             <TrendingUp className="h-4 w-4" />
             Form Score
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p
-            className="text-4xl font-bold tabular-nums"
-            style={{ color: status === 'active' ? getScoreColor(currentFormScore) : undefined }}
-          >
-            {status === 'active' ? currentFormScore : '--'}
-          </p>
-          <Progress
-            value={currentFormScore}
-            className="mt-2 h-2"
-          />
+          <div className="flex items-baseline gap-2 mb-2">
+            <p className={cn('font-display text-4xl font-bold tabular-nums', scoreColor)}>
+              {status === 'active' ? currentFormScore : '--'}
+            </p>
+            <div className="flex items-center gap-1 text-caption text-muted-foreground">
+              <Circle className={cn('h-2 w-2 rounded-full', status === 'active' ? scoreColor.replace('text-', 'bg-') : 'bg-muted-foreground')} />
+              <span>{status === 'active' ? 'Live' : status}</span>
+            </div>
+          </div>
+          <Progress value={status === 'active' ? currentFormScore : 0} className="h-2" />
           {avgFormScore > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-caption text-muted-foreground">
               Avg: {avgFormScore}/100
             </p>
           )}
@@ -58,13 +73,13 @@ export function MetricsPanel() {
       {/* Timer */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
+          <CardTitle className="flex items-center gap-2 text-caption text-muted-foreground">
             <Timer className="h-4 w-4" />
             Duration
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-2xl font-mono font-bold tabular-nums">
+          <p className="font-mono text-2xl font-bold tabular-nums text-foreground">
             {formatTime(elapsed)}
           </p>
         </CardContent>
@@ -72,31 +87,27 @@ export function MetricsPanel() {
 
       {/* Coaching Cue */}
       {currentCue && (
-        <Card
-          className={
-            currentCue.severity === 'critical'
-              ? 'border-red-500 bg-red-500/10'
-              : currentCue.severity === 'warning'
-                ? 'border-yellow-500 bg-yellow-500/10'
-                : 'border-blue-500 bg-blue-500/10'
-          }
-        >
+        <MotionCard className={cn(cueStyle.bg, cueStyle.border, 'border')}>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Activity className="h-4 w-4" />
+            <CardTitle className="flex items-center gap-2 text-caption text-muted-foreground">
+              <Activity className={cn('h-4 w-4', cueStyle.icon)} />
               Coach
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm font-medium">{currentCue.message}</p>
+            <p className="text-body font-medium text-foreground">{currentCue.message}</p>
           </CardContent>
-        </Card>
+        </MotionCard>
       )}
 
       {/* Status indicator */}
       {status === 'idle' && (
-        <div className="mt-auto text-center text-sm text-muted-foreground">
-          <p>Start camera to begin pose detection</p>
+        <div className="mt-auto text-center">
+          <Card variant="secondary" className="py-4">
+            <CardContent className="pt-0">
+              <p className="text-body-sm text-muted-foreground">Start camera to begin pose detection</p>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

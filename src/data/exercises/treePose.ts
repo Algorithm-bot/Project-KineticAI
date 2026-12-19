@@ -7,6 +7,7 @@ export const treePoseConfig: ExerciseConfig = {
   description: 'Single-leg balance pose for stability, focus, and hip opening',
   category: 'yoga-mobility',
   model: 'full',
+  equipment: ['none'],
   // Track the RIGHT hip — the lifted leg. The angle decreases from ~170° (standing)
   // to ~90-120° when the foot is placed on the inner thigh.
   primaryJoint: {

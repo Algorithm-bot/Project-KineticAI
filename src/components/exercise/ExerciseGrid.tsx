@@ -4,10 +4,7 @@ import type { ExerciseConfig, ExerciseCategory } from '@/types/exercise';
 import { EXERCISE_LIST } from '@/data/exercises';
 import { ExerciseCard } from './ExerciseCard';
 import { Search } from 'lucide-react';
-
-interface ExerciseGridProps {
-  onSelect: (exercise: ExerciseConfig) => void;
-}
+import { cn } from '@/lib/utils/cn';
 
 const CATEGORIES: { key: ExerciseCategory | 'all'; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -16,6 +13,10 @@ const CATEGORIES: { key: ExerciseCategory | 'all'; label: string }[] = [
   { key: 'physio-rehab', label: 'Physio' },
   { key: 'yoga-mobility', label: 'Yoga' },
 ];
+
+interface ExerciseGridProps {
+  onSelect: (exercise: ExerciseConfig) => void;
+}
 
 export function ExerciseGrid({ onSelect }: ExerciseGridProps) {
   const [activeCategory, setActiveCategory] = useState<ExerciseCategory | 'all'>('all');
@@ -50,7 +51,7 @@ export function ExerciseGrid({ onSelect }: ExerciseGridProps) {
           placeholder="Search exercises..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-xl border border-white/[0.06] bg-white/[0.03] py-3 pl-12 pr-4 text-base outline-none transition-colors placeholder:text-muted-foreground/40 focus:border-[var(--color-light-green)]/30 focus:bg-white/[0.05]"
+          className="input pl-12"
         />
       </div>
 
@@ -60,11 +61,12 @@ export function ExerciseGrid({ onSelect }: ExerciseGridProps) {
           <button
             key={cat.key}
             onClick={() => setActiveCategory(cat.key)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium tracking-wide transition-all duration-200 ${
+            className={cn(
+              'btn-secondary gap-1.5 px-4 py-2 text-sm',
               activeCategory === cat.key
-                ? 'bg-[var(--color-light-green)] text-[#141814] shadow-[0_0_15px_rgba(168,230,168,0.3)]'
-                : 'border border-white/[0.06] text-muted-foreground hover:border-white/[0.12] hover:text-foreground'
-            }`}
+                ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                : ''
+            )}
           >
             {cat.label}
           </button>
@@ -100,7 +102,7 @@ export function ExerciseGrid({ onSelect }: ExerciseGridProps) {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="py-12 text-center text-sm text-muted-foreground"
+          className="py-12 text-center text-body-sm text-muted-foreground"
         >
           No exercises match your search.
         </motion.p>

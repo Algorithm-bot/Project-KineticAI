@@ -7,6 +7,7 @@ export const romanianDeadliftConfig: ExerciseConfig = {
   description: 'Hip-hinge movement targeting hamstrings, glutes, and posterior chain',
   category: 'lower-body-strength',
   model: 'lite',
+  equipment: ['barbell', 'dumbbells'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_HIP,
     proximal: LandmarkIndex.LEFT_SHOULDER,

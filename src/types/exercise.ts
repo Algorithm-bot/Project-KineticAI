@@ -9,6 +9,16 @@ export type ExerciseCategory =
 
 export type ModelPreference = 'lite' | 'full' | 'heavy';
 
+export type Equipment =
+  | 'none'
+  | 'dumbbells'
+  | 'barbell'
+  | 'kettlebell'
+  | 'bands'
+  | 'pullup-bar'
+  | 'bench'
+  | 'cable-machine';
+
 export interface AngleRange {
   min: number;
   max: number;
@@ -39,6 +49,7 @@ export interface ExerciseConfig {
   description: string;
   category: ExerciseCategory;
   model: ModelPreference;
+  equipment: Equipment[];
   primaryJoint: JointConfig;
   secondaryJoints?: JointConfig[];
   goldenRanges: GoldenRanges;

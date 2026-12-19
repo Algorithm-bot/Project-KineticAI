@@ -7,6 +7,7 @@ export const shoulderExternalRotationConfig: ExerciseConfig = {
   description: 'Rotator cuff rehabilitation exercise for shoulder stability and injury prevention',
   category: 'physio-rehab',
   model: 'full',
+  equipment: ['bands', 'dumbbells', 'cable-machine'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_SHOULDER,
     proximal: LandmarkIndex.LEFT_ELBOW,

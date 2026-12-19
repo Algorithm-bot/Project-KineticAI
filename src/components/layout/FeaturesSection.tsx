@@ -1,87 +1,91 @@
 import { motion } from 'framer-motion';
-import { staggerContainer, staggerItem } from '@/lib/utils/animations';
-import { Zap, Brain, Shield, DollarSign } from 'lucide-react';
+import { Activity, Brain, Target, Zap, Shield, BarChart2 } from 'lucide-react';
+import { cn } from '@/lib/utils/cn';
 
-const FEATURES = [
+const features = [
   {
-    icon: Zap,
-    title: 'Real-Time Tracking',
-    description: '33 keypoints tracked at 30+ FPS using MediaPipe. Sub-20ms inference directly in your browser.',
-    gradient: 'from-[var(--color-light-green)/20] to-[var(--color-light-green)/5]',
-    iconColor: 'text-[var(--color-light-green)]',
-    borderColor: 'hover:border-[var(--color-light-green)]/30',
+    icon: Activity,
+    title: 'Real-time Pose Detection',
+    description: 'MediaPipe BlazePose runs entirely in your browser at 30fps. No video uploads, no latency.',
+    accent: 'primary',
   },
   {
     icon: Brain,
-    title: 'AI Coaching',
-    description: 'Gemini-powered coaching feedback after every set. Rep counting, form scoring, and fatigue detection.',
-    gradient: 'from-[var(--color-light-green-bright)/20] to-[var(--color-light-green-bright)/5]',
-    iconColor: 'text-[var(--color-light-green-bright)]',
-    borderColor: 'hover:border-[var(--color-light-green-bright)]/30',
+    title: 'AI Form Coaching',
+    description: 'Gemini analyzes your movement patterns and provides personalized cues — like having a PT in your pocket.',
+    accent: 'accent-blue',
+  },
+  {
+    icon: Target,
+    title: 'Precision Rep Counting',
+    description: 'Phase detection with joint-angle analysis counts every rep accurately. Tracks depth, symmetry, and tempo.',
+    accent: 'accent-amber',
+  },
+  {
+    icon: Zap,
+    title: 'Instant Feedback',
+    description: 'Visual, audio, and haptic cues guide you in real-time. Form score updates every frame.',
+    accent: 'accent-coral',
   },
   {
     icon: Shield,
-    title: 'Privacy-First',
-    description: 'Zero data leaves your device. All inference runs client-side. No server, no uploads, no tracking.',
-    gradient: 'from-[var(--color-white)/15] to-[var(--color-white)/3]',
-    iconColor: 'text-[var(--color-white)]',
-    borderColor: 'hover:border-[var(--color-white)]/20',
+    title: 'Privacy First',
+    description: 'All processing happens on-device. Your camera feed never leaves your browser. Works offline.',
+    accent: 'primary',
   },
   {
-    icon: DollarSign,
-    title: 'Completely Free',
-    description: 'No subscription, no sign-up, no app download. Open a browser tab and start training immediately.',
-    gradient: 'from-[var(--color-light-green-dark)/20] to-[var(--color-light-green-dark)/5]',
-    iconColor: 'text-[var(--color-light-green-dark)]',
-    borderColor: 'hover:border-[var(--color-light-green-dark)]/30',
+    icon: BarChart2,
+    title: 'Progress Analytics',
+    description: 'Track form trends, volume, fatigue onset, and calories burned. Export beautiful PDF reports.',
+    accent: 'accent-amber',
   },
 ];
 
+const accentStyles: Record<string, string> = {
+  primary: 'text-primary bg-primary/10',
+  'accent-blue': 'text-info bg-info/10',
+  'accent-amber': 'text-accent-amber bg-accent-amber/10',
+  'accent-coral': 'text-accent-coral bg-accent-coral/10',
+};
+
 export function FeaturesSection() {
   return (
-    <section className="relative px-6 py-24">
-      <div className="mx-auto max-w-5xl">
+    <section id="features" className="px-4 sm:px-6 py-16 sm:py-24">
+      <div className="container-wide">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.6 }}
-          className="mb-12 text-center"
+          viewport={{ once: true }}
+          className="text-center mb-16"
         >
-          <p className="text-xs font-medium tracking-[0.2em] uppercase text-[var(--color-light-green)]">
-            Why SahiForm
+          <h2 className="text-display-md text-foreground mb-4">Why KineticAI?</h2>
+          <p className="text-body text-muted-foreground max-w-2xl mx-auto">
+            Everything you need to train with confidence — from your first rep to your next PR.
           </p>
-          <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight md:text-4xl">
-            Clinical-grade motion analysis.
-            <br />
-            <span className="text-muted-foreground">In your browser.</span>
-          </h2>
         </motion.div>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-50px' }}
-          className="grid grid-cols-1 gap-4 md:grid-cols-2"
-        >
-          {FEATURES.map((feature) => (
-            <motion.div
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {features.map((feature, i) => (
+            <motion.article
               key={feature.title}
-              variants={staggerItem}
-              className={`group relative overflow-hidden rounded-2xl border border-white/[0.04] bg-gradient-to-br ${feature.gradient} p-6 transition-all duration-300 ${feature.borderColor}`}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-100px' }}
+              transition={{ delay: i * 0.08, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+              className="card card-hover p-6 group"
             >
-              {/* Subtle inner glow on hover */}
-              <div className="absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-gradient-to-br from-white/[0.02] to-transparent" />
-
-              <div className="relative">
-                <feature.icon className={`mb-4 h-6 w-6 ${feature.iconColor}`} />
-                <h3 className="mb-2 font-heading text-lg font-semibold">{feature.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
+              <div className={cn('p-3 rounded-2xl w-fit mb-4', accentStyles[feature.accent])}>
+                <feature.icon className="h-6 w-6" aria-hidden="true" />
               </div>
-            </motion.div>
+              <h3 className="text-heading-lg text-foreground mb-2 group-hover:text-primary transition-colors">
+                {feature.title}
+              </h3>
+              <p className="text-body-sm text-muted-foreground leading-relaxed">
+                {feature.description}
+              </p>
+            </motion.article>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

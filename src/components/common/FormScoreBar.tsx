@@ -1,8 +1,10 @@
 import { useSessionStore } from '@/stores/sessionStore';
+import { motion } from 'framer-motion';
+import { getScoreColor } from '@/lib/utils/formatters';
 
 /**
  * Animated colour gradient bar showing the current form score (0-100).
- * Green (80+), yellow (60-79), red (<60).
+ * Uses design system colors for consistency.
  */
 export function FormScoreBar() {
   const currentFormScore = useSessionStore((s) => s.currentFormScore);
@@ -10,23 +12,23 @@ export function FormScoreBar() {
 
   if (status !== 'active') return null;
 
-  const color =
-    currentFormScore >= 80
-      ? 'bg-green-500'
-      : currentFormScore >= 60
-        ? 'bg-yellow-500'
-        : 'bg-red-500';
+  const scoreColor = getScoreColor(currentFormScore);
 
   return (
-    <div className="px-4 py-2">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Form</span>
-        <span className="font-mono font-bold">{currentFormScore}/100</span>
+    <div className="w-full">
+      <div className="flex items-center justify-between text-caption text-muted-foreground mb-1">
+        <span>Form Score</span>
+        <span className="font-mono font-bold tabular-nums" style={{ color: scoreColor }}>
+          {currentFormScore}/100
+        </span>
       </div>
-      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-muted">
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${color}`}
-          style={{ width: `${currentFormScore}%` }}
+      <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
+        <motion.div
+          className="h-full rounded-full"
+          style={{ backgroundColor: scoreColor }}
+          initial={{ width: 0 }}
+          animate={{ width: `${currentFormScore}%` }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
         />
       </div>
     </div>

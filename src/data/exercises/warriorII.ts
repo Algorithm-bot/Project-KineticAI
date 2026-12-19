@@ -7,6 +7,7 @@ export const warriorIIConfig: ExerciseConfig = {
   description: 'Standing yoga pose for hip opening, leg strength, and balance',
   category: 'yoga-mobility',
   model: 'full',
+  equipment: ['none'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_KNEE,
     proximal: LandmarkIndex.LEFT_HIP,

@@ -7,6 +7,7 @@ export const overheadPressConfig: ExerciseConfig = {
   description: 'Vertical pressing movement targeting shoulders, triceps, and upper back',
   category: 'upper-body-strength',
   model: 'lite',
+  equipment: ['barbell', 'dumbbells', 'kettlebell'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_ELBOW,
     proximal: LandmarkIndex.LEFT_SHOULDER,

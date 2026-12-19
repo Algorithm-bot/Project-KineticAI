@@ -1,5 +1,6 @@
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { getExerciseById } from '@/data/exercises';
 import { useCamera } from '@/hooks/useCamera';
 import { usePoseDetection } from '@/hooks/usePoseDetection';
@@ -11,11 +12,16 @@ import { FormScoreBar } from '@/components/common/FormScoreBar';
 import { RepDots } from '@/components/common/RepDots';
 import { MetricsPanel } from '@/components/session/MetricsPanel';
 import { SessionControls } from '@/components/session/SessionControls';
+import { FormVisualFeedback } from '@/components/session/FormVisualFeedback';
+import { VoiceCoach } from '@/components/session/VoiceCoach';
+import { CameraOverlay } from '@/components/session/CameraOverlay';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Activity, ArrowLeft, Camera, CameraOff, Eye, EyeOff } from 'lucide-react';
+import { Activity, ArrowLeft, Brain, Camera, CameraOff, Eye, EyeOff, Mic, MicOff, X, Maximize2, Minimize2 } from 'lucide-react';
 import { playRepBeep } from '@/lib/utils/audio';
 import { useVoiceCoaching } from '@/hooks/useVoiceCoaching';
+import { useAICoaching } from '@/hooks/useAICoaching';
+import { cn } from '@/lib/utils/cn';
 
 export function SessionPage() {
   const { exerciseId } = useParams<{ exerciseId: string }>();
@@ -25,6 +31,10 @@ export function SessionPage() {
   const cameraDeviceId = useSettingsStore((s) => s.cameraDeviceId);
   const showAngles = useSettingsStore((s) => s.showAngles);
   const setShowAngles = useSettingsStore((s) => s.setShowAngles);
+  const voiceCoaching = useSettingsStore((s) => s.voiceCoaching);
+  const setVoiceCoaching = useSettingsStore((s) => s.setVoiceCoaching);
+  const aiCoaching = useSettingsStore((s) => s.aiCoaching);
+  const setAICoaching = useSettingsStore((s) => s.setAICoaching);
 
   const { videoRef, status: cameraStatus, error: cameraError, startCamera, stopCamera } = useCamera(cameraDeviceId);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -41,10 +51,19 @@ export function SessionPage() {
     jointAnglesRef,
   });
 
-  // Voice coaching — speaks cues aloud when enabled
+  // AI Coaching
+  const aiCoachingEnabled = useSettingsStore((s) => s.aiCoaching);
+  useAICoaching({
+    exercise: exercise ?? null,
+    jointAnglesRef,
+    enabled: aiCoachingEnabled,
+    intervalMs: 8000,
+  });
+
+  // Voice coaching
   useVoiceCoaching();
 
-  // Audio beep on new rep — use ref to track previous count without triggering re-render
+  // Audio beep on new rep
   const repCount = useSessionStore((s) => s.repCount);
   const prevRepCountRef = useRef(0);
 
@@ -87,6 +106,17 @@ export function SessionPage() {
     }
   }, [cameraStatus, stopCamera, startCamera]);
 
+  const handleToggleVoice = useCallback(() => {
+    setVoiceCoaching(!voiceCoaching);
+  }, [voiceCoaching, setVoiceCoaching]);
+
+  const handleToggleAICoaching = useCallback(() => {
+    setAICoaching(!aiCoaching);
+  }, [aiCoaching, setAICoaching]);
+
+  // Panel visibility state
+  const [showPanel, setShowPanel] = useState(true);
+
   if (!exercise) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background">
@@ -102,46 +132,73 @@ export function SessionPage() {
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       {/* Header */}
-      <header className="flex items-center justify-between border-b px-4 py-2">
+      <header className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/')}>
-            <ArrowLeft className="h-4 w-4" />
+          <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="btn-icon-sm">
+            <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-primary" />
-            <span className="font-bold">
-              SahiForm
-            </span>
+            <div className="p-2 rounded-xl bg-primary/10">
+              <Activity className="h-5 w-5 text-primary" />
+            </div>
+            <span className="font-display text-lg font-bold">KineticAI</span>
           </div>
-          <Separator orientation="vertical" className="h-5" />
-          <span className="text-sm font-medium">{exercise.name}</span>
+          <Separator orientation="vertical" className="h-6" />
+          <span className="text-body font-medium">{exercise.name}</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <Button
-            variant="ghost"
+            variant={showAngles ? 'secondary' : 'ghost'}
             size="icon"
-            className="h-8 w-8"
+            className="btn-icon"
             onClick={() => setShowAngles(!showAngles)}
             title={showAngles ? 'Hide angles' : 'Show angles'}
           >
-            {showAngles ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            {showAngles ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+          </Button>
+          <Button
+            variant={voiceCoaching ? 'secondary' : 'ghost'}
+            size="icon"
+            className="btn-icon"
+            onClick={handleToggleVoice}
+            title={voiceCoaching ? 'Disable voice coaching' : 'Enable voice coaching'}
+          >
+            {voiceCoaching ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
+          </Button>
+          <Button
+            variant={aiCoaching ? 'secondary' : 'ghost'}
+            size="icon"
+            className="btn-icon"
+            onClick={handleToggleAICoaching}
+            title={aiCoaching ? 'Disable AI coaching' : 'Enable AI coaching'}
+          >
+            <Brain className="h-5 w-5" />
+          </Button>
+          <Button
+            variant={cameraStatus === 'active' ? 'secondary' : 'ghost'}
+            size="icon"
+            className="btn-icon"
+            onClick={handleToggleCamera}
+            title={cameraStatus === 'active' ? 'Stop camera' : 'Start camera'}
+          >
+            {cameraStatus === 'active' ? <Camera className="h-5 w-5" /> : <CameraOff className="h-5 w-5" />}
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
-            onClick={handleToggleCamera}
-            title={cameraStatus === 'active' ? 'Stop camera' : 'Start camera'}
+            className="btn-icon"
+            onClick={() => setShowPanel(!showPanel)}
+            title={showPanel ? 'Hide panel' : 'Show panel'}
           >
-            {cameraStatus === 'active' ? <Camera className="h-4 w-4" /> : <CameraOff className="h-4 w-4" />}
+            {showPanel ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
           </Button>
         </div>
       </header>
 
       {/* Main — split layout */}
-      <main className="flex min-h-0 flex-1">
-        {/* Camera — 70% */}
-        <div className="relative flex w-[70%] items-center justify-center bg-black">
+      <main className="flex min-h-0 flex-1 relative">
+        {/* Camera — Full width on mobile, 70% on desktop */}
+        <div className="relative flex w-full lg:w-[70%] items-center justify-center bg-black">
           <video
             ref={videoRef}
             className="h-full w-full -scale-x-100 object-cover"
@@ -154,54 +211,136 @@ export function SessionPage() {
           />
 
           {/* FPS overlay */}
-          <div className="absolute top-0 left-0 bg-black/40 px-3 py-1.5 backdrop-blur-sm">
+          <div className="absolute top-4 left-4 glass px-3 py-1.5 rounded-xl">
             <FPSCounter />
           </div>
 
-          {/* Camera status overlays */}
-          {cameraStatus === 'idle' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
-              <Camera className="mb-4 h-12 w-12 text-muted-foreground" />
-              <p className="mb-4 text-white">Camera is not active</p>
-              <Button onClick={startCamera}>Start Camera</Button>
-            </div>
-          )}
-
-          {cameraStatus === 'requesting' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
-              <div className="mb-4 h-8 w-8 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              <p className="text-white">Requesting camera access...</p>
-            </div>
-          )}
-
-          {(cameraStatus === 'denied' || cameraStatus === 'error') && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 p-6">
-              <CameraOff className="mb-4 h-12 w-12 text-destructive" />
-              <p className="mb-2 text-center text-white">
-                {cameraStatus === 'denied' ? 'Camera access denied' : 'Camera error'}
-              </p>
-              <p className="mb-4 text-center text-sm text-muted-foreground">{cameraError}</p>
-              <Button onClick={startCamera}>Try Again</Button>
-            </div>
-          )}
-        </div>
-
-        <Separator orientation="vertical" />
-
-        {/* Side panel — 30% */}
-        <div className="flex w-[30%] flex-col overflow-y-auto">
-          <MetricsPanel />
-          <FormScoreBar />
-          <RepDots />
-          <div className="mt-auto border-t">
-            <SessionControls
-              onStart={handleStart}
-              onEnd={handleEnd}
-              onReset={handleReset}
-              onReview={handleReview}
-            />
+          {/* Exercise indicator */}
+          <div className="absolute top-4 right-4 glass px-3 py-1.5 rounded-xl text-caption font-medium">
+            {exercise.name}
           </div>
+
+          {/* Wrong exercise camera overlay */}
+          <CameraOverlay />
+
+          {/* Camera status overlays */}
+          <AnimatePresence mode="wait">
+            {cameraStatus === 'idle' && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 flex flex-col items-center justify-center bg-black/60"
+              >
+                <Camera className="mb-4 h-12 w-12 text-muted-foreground" />
+                <p className="mb-4 text-white text-body">Camera is not active</p>
+                <Button onClick={startCamera} className="btn-primary">
+                  Start Camera
+                </Button>
+              </motion.div>
+            )}
+
+            {cameraStatus === 'requesting' && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="absolute inset-0 flex flex-col items-center justify-center bg-black/60"
+              >
+                <div className="mb-4 h-8 w-8 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <p className="text-white text-body">Requesting camera access...</p>
+              </motion.div>
+            )}
+
+            {(cameraStatus === 'denied' || cameraStatus === 'error') && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 p-6"
+              >
+                <CameraOff className="mb-4 h-12 w-12 text-error" />
+                <p className="mb-2 text-center text-white text-heading-md">
+                  {cameraStatus === 'denied' ? 'Camera access denied' : 'Camera error'}
+                </p>
+                <p className="mb-4 text-center text-body-sm text-muted-foreground">{cameraError}</p>
+                <Button onClick={startCamera} className="btn-primary">
+                  Try Again
+                </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
+
+        {/* Vertical separator - desktop only */}
+        <Separator orientation="vertical" className="hidden lg:block" />
+
+        {/* Side panel — desktop: 30%, mobile: bottom sheet */}
+        <AnimatePresence mode="wait">
+          {showPanel && (
+            <>
+              {/* Mobile bottom sheet trigger */}
+              <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40">
+                <motion.button
+                  onClick={() => setShowPanel(true)}
+                  className="w-full btn-primary-lg justify-center gap-2 border-t border-border bg-background"
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <Activity className="h-5 w-5" aria-hidden="true" />
+                  Show Coaching Panel
+                </motion.button>
+              </div>
+
+              {/* Panel - Desktop sidebar / Mobile bottom sheet */}
+              <motion.div
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                className={cn(
+                  'flex flex-col overflow-y-auto bg-background',
+                  'lg:w-[30%] lg:flex lg:static lg:z-auto',
+                  'fixed bottom-0 left-0 right-0 top-[var(--header-height, 60px)] lg:top-auto z-50 lg:shadow-none shadow-2xl border-l border-border lg:border-l lg:border-border'
+                )}
+                style={{ maxHeight: 'calc(100vh - 60px)' }}
+              >
+                <div className="flex h-full flex-col">
+                  {/* Panel header - mobile only */}
+                  <div className="lg:hidden flex items-center justify-between p-4 border-b border-border">
+                    <h3 className="font-display text-lg font-bold">Coaching</h3>
+                    <Button variant="ghost" size="icon" onClick={() => setShowPanel(false)} className="btn-icon-sm">
+                      <X className="h-5 w-5" />
+                    </Button>
+                  </div>
+
+                  {/* Panel content */}
+                  <div className="flex-1 flex flex-col overflow-y-auto p-4 lg:p-6 space-y-4">
+                    <VoiceCoach enabled={voiceCoaching} />
+                    <FormVisualFeedback />
+                    <MetricsPanel />
+                    <FormScoreBar />
+                    <RepDots />
+                    <div className="mt-auto border-t border-border pt-4 lg:mt-auto">
+                      <SessionControls
+                        onStart={handleStart}
+                        onEnd={handleEnd}
+                        onReset={handleReset}
+                        onReview={handleReview}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Backdrop - mobile only */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="lg:hidden fixed inset-0 bg-black/50 z-40"
+                onClick={() => setShowPanel(false)}
+              />
+            </>
+          )}
+        </AnimatePresence>
       </main>
     </div>
   );

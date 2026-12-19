@@ -7,6 +7,7 @@ export const squatConfig: ExerciseConfig = {
   description: 'Compound lower-body exercise targeting quads, glutes, and hamstrings',
   category: 'lower-body-strength',
   model: 'lite',
+  equipment: ['barbell'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_KNEE,
     proximal: LandmarkIndex.LEFT_HIP,

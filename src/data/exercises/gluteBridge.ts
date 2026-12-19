@@ -7,6 +7,7 @@ export const gluteBridgeConfig: ExerciseConfig = {
   description: 'Hip extension exercise for glute activation and lower back rehabilitation',
   category: 'physio-rehab',
   model: 'full',
+  equipment: ['none', 'dumbbells', 'bands'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_HIP,
     proximal: LandmarkIndex.LEFT_SHOULDER,

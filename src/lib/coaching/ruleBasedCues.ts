@@ -7,24 +7,20 @@ import type { RepPhase } from '@/types/session';
  * Generate real-time coaching micro-cues based on current joint angles.
  * These are rule-based (no API call, < 5ms) and shown as text overlays.
  */
+
+// Symmetry cue cooldown map removed per user request
+// const symmetryCooldowns = new Map<string, number>();
+
 export function generateCue(
   angles: JointAngle[],
   exercise: ExerciseConfig,
   phase: RepPhase,
-  symmetryScore: number,
+  _symmetryScore: number, // Prefixed with _ to indicate intentionally unused
 ): CoachingCue | null {
   const now = Date.now();
   const increasing = exercise.angleDirection === 'increasing';
 
-  // Check symmetry
-  if (symmetryScore < 70) {
-    return {
-      message: 'Uneven — balance both sides equally',
-      severity: 'warning',
-      jointName: 'symmetry',
-      timestamp: now,
-    };
-  }
+  // Symmetry cue removed per user request
 
   // Check primary joint depth during descending/bottom
   if (phase === 'descending' || phase === 'bottom') {

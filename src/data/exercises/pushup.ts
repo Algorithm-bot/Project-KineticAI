@@ -7,6 +7,7 @@ export const pushupConfig: ExerciseConfig = {
   description: 'Upper-body pushing exercise targeting chest, shoulders, and triceps',
   category: 'upper-body-strength',
   model: 'lite',
+  equipment: ['none'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_ELBOW,
     proximal: LandmarkIndex.LEFT_SHOULDER,

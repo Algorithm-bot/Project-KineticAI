@@ -7,6 +7,7 @@ export const kneeExtensionConfig: ExerciseConfig = {
   description: 'Quadriceps isolation exercise for knee rehabilitation and strength',
   category: 'physio-rehab',
   model: 'full',
+  equipment: ['bands', 'cable-machine'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_KNEE,
     proximal: LandmarkIndex.LEFT_HIP,

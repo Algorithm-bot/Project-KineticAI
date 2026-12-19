@@ -1,146 +1,100 @@
 import { motion } from 'framer-motion';
-import { Activity, ArrowDown } from 'lucide-react';
-
-/** Wireframe body silhouette built from positioned dots */
-const JOINTS = [
-  { x: 50, y: 12, delay: 0 },     // head
-  { x: 50, y: 22, delay: 0.1 },   // neck
-  { x: 38, y: 28, delay: 0.2 },   // L shoulder
-  { x: 62, y: 28, delay: 0.2 },   // R shoulder
-  { x: 30, y: 42, delay: 0.3 },   // L elbow
-  { x: 70, y: 42, delay: 0.3 },   // R elbow
-  { x: 24, y: 55, delay: 0.4 },   // L wrist
-  { x: 76, y: 55, delay: 0.4 },   // R wrist
-  { x: 50, y: 45, delay: 0.15 },  // mid torso
-  { x: 42, y: 58, delay: 0.25 },  // L hip
-  { x: 58, y: 58, delay: 0.25 },  // R hip
-  { x: 38, y: 74, delay: 0.35 },  // L knee
-  { x: 62, y: 74, delay: 0.35 },  // R knee
-  { x: 36, y: 90, delay: 0.45 },  // L ankle
-  { x: 64, y: 90, delay: 0.45 },  // R ankle
-];
-
-const BONES: [number, number][] = [
-  [0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7],
-  [1, 8], [8, 9], [8, 10], [9, 11], [10, 12], [11, 13], [12, 14],
-];
+import { Zap, Target, Sparkles, Shield } from 'lucide-react';
 
 export function HeroSection() {
   return (
-    <section className="relative flex min-h-[85vh] flex-col items-center justify-center overflow-hidden px-6">
-      {/* Animated grid background */}
-      <div className="grid-bg noise-overlay absolute inset-0" />
-
-      {/* Radial glow behind silhouette */}
-      <div className="absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(168,230,168,0.08)_0%,transparent_70%)]" />
-
-      {/* Wireframe body silhouette */}
-      <motion.div
-        className="absolute top-1/2 left-1/2 h-[340px] w-[200px] -translate-x-1/2 -translate-y-[55%] opacity-20"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.2 }}
-        transition={{ duration: 1.5, delay: 0.5 }}
-      >
-        <svg viewBox="0 0 100 100" className="h-full w-full" fill="none">
-          {BONES.map(([a, b], i) => (
-            <motion.line
-              key={`bone-${i}`}
-              x1={JOINTS[a].x}
-              y1={JOINTS[a].y}
-              x2={JOINTS[b].x}
-              y2={JOINTS[b].y}
-              stroke="#a8e6a8"
-              strokeWidth="0.5"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 0.4 }}
-              transition={{ duration: 0.8, delay: 0.5 + Math.max(JOINTS[a].delay, JOINTS[b].delay) }}
-            />
-          ))}
-          {JOINTS.map((joint, i) => (
-            <motion.circle
-              key={`joint-${i}`}
-              cx={joint.x}
-              cy={joint.y}
-              r="1.5"
-              fill="#a8e6a8"
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 0.8 }}
-              transition={{ duration: 0.3, delay: 0.4 + joint.delay }}
-              className="joint-dot"
-              style={{ animationDelay: `${joint.delay * 2}s` }}
-            />
-          ))}
-        </svg>
-      </motion.div>
-
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center text-center">
+    <section className="relative px-4 sm:px-6 py-16 sm:py-24 overflow-hidden">
+      <div className="container-wide">
+        {/* Background glow */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="mb-6 flex items-center gap-2"
-        >
-          <Activity className="h-5 w-5 text-[var(--color-light-green)]" />
-          <span className="text-sm font-medium tracking-[0.2em] uppercase text-[var(--color-light-green)]">
-            SahiForm
-          </span>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="max-w-3xl font-heading text-5xl font-bold leading-[1.1] tracking-tight md:text-7xl"
-        >
-          Your body.{' '}
-          <span className="light-green-gradient-text">Tracked in real-time.</span>{' '}
-          Coached by AI.
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="mt-6 max-w-xl text-lg text-muted-foreground leading-relaxed"
-        >
-          Browser-native pose estimation that runs entirely on your device.
-          No downloads, no subscriptions, no data leaving your camera.
-        </motion.p>
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 1, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl pointer-events-none"
+        />
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          className="mt-10 flex items-center gap-4"
+          transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+          className="relative max-w-3xl text-center mx-auto"
         >
-          <a
-            href="#exercises"
-            className="group flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-light-green)] to-[var(--color-light-green-bright)] px-8 py-3 text-sm font-semibold text-[#141814] transition-all hover:shadow-[0_0_30px_rgba(168,230,168,0.4)]"
+          {/* Badge */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.1, duration: 0.4 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-caption font-medium mb-6"
           >
-            Start Training
-            <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
-          </a>
-          <span className="text-xs text-muted-foreground tracking-wide">
-            Free forever — zero cost
-          </span>
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+            </span>
+            <span>Real-time AI Form Coaching</span>
+          </motion.div>
+
+          {/* Headline */}
+          <h1 className="text-display-xl sm:text-6xl font-bold tracking-tight text-foreground mb-6">
+            Train Smarter
+            <br />
+            <span className="gradient-text">With AI Precision</span>
+          </h1>
+
+          {/* Subheadline */}
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="text-body-lg text-muted-foreground mb-8 max-w-xl mx-auto"
+          >
+            Real-time pose detection, instant form feedback, and personalized coaching — all running locally on your device. No cloud, no compromise.
+          </motion.p>
+
+          {/* CTA Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+          >
+            <a
+              href="#exercises"
+              className="btn-primary-lg gap-2 w-full sm:w-auto"
+            >
+              <Zap className="h-5 w-5" />
+              Start Training
+            </a>
+            <a
+              href="#features"
+              className="btn-secondary gap-2 w-full sm:w-auto"
+            >
+              <Target className="h-5 w-5" />
+              Learn More
+            </a>
+          </motion.div>
+
+          {/* Trust indicators */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.5 }}
+            className="mt-12 flex flex-wrap items-center justify-center gap-6 text-caption text-muted-foreground"
+          >
+            <div className="flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              <span>100% Local Processing</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <span>AI-Powered Coaching</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Target className="h-4 w-4 text-primary" />
+              <span>Clinical-Grade Accuracy</span>
+            </div>
+          </motion.div>
         </motion.div>
       </div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <ArrowDown className="h-5 w-5 text-muted-foreground/40" />
-        </motion.div>
-      </motion.div>
     </section>
   );
 }

@@ -7,6 +7,7 @@ export const bicepCurlConfig: ExerciseConfig = {
   description: 'Isolation exercise targeting the biceps brachii with controlled tempo',
   category: 'upper-body-strength',
   model: 'lite',
+  equipment: ['dumbbells', 'barbell', 'bands', 'cable-machine'],
   primaryJoint: {
     vertex: LandmarkIndex.LEFT_ELBOW,
     proximal: LandmarkIndex.LEFT_SHOULDER,
@@ -18,7 +19,6 @@ export const bicepCurlConfig: ExerciseConfig = {
   },
   coachingCues: {
     'body-swing': 'Control the movement — avoid swinging your body',
-    'incomplete-range': 'Curl all the way up and fully extend down',
     'elbow-drift': 'Keep your elbows pinned to your sides',
     'good-form': 'Great controlled curl with full range of motion!',
   },
