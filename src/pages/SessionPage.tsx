@@ -141,7 +141,7 @@ export function SessionPage() {
             <div className="p-2 rounded-xl bg-primary/10">
               <Activity className="h-5 w-5 text-primary" />
             </div>
-            <span className="font-display text-lg font-bold">KineticAI</span>
+            <span className="font-display text-lg font-bold">SahiForm</span>
           </div>
           <Separator orientation="vertical" className="h-6" />
           <span className="text-body font-medium">{exercise.name}</span>

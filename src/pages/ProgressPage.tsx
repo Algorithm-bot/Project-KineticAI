@@ -257,7 +257,7 @@ export function ProgressPage() {
 
     const now = new Date();
 
-    let csv = 'KineticAI Progress Export\n';
+    let csv = 'SahiForm Progress Export\n';
     csv += `Generated: ${format(now, 'yyyy-MM-dd HH:mm')}\n`;
     csv += `User: ${currentUser?.displayName || 'Unknown'}\n\n`;
 
@@ -277,7 +277,7 @@ export function ProgressPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kineticai-progress-${format(now, 'yyyy-MM-dd')}.csv`;
+    a.download = `sahiform-progress-${format(now, 'yyyy-MM-dd')}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

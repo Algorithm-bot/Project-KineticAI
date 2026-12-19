@@ -112,7 +112,7 @@ export function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `kineticai-backup-${format(now, 'yyyy-MM-dd')}.json`;
+      a.download = `sahiform-backup-${format(now, 'yyyy-MM-dd')}.json`;
       a.click();
       URL.revokeObjectURL(url);
     } finally {

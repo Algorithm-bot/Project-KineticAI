@@ -167,7 +167,7 @@ Centralized configuration:
 - FPS number with color coding: green (≥25), yellow (≥15), red (<15)
 
 **`App.tsx`** — Root layout:
-- Header with KineticAI branding
+- Header with SahiForm branding
 - Split-screen main area: 70% CameraView, 30% MetricsPanel
 - Separator between panels
 - Full-height layout (h-screen) with no body scrolling

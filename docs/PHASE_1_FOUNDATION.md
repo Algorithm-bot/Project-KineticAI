@@ -1,6 +1,6 @@
 # Phase 1 — Foundation, Pose Pipeline & Camera Integration
 
-**Project:** KineticAI — Real-Time Pose Estimation & Form Coach
+**Project:** SahiForm — Real-Time Pose Estimation & Form Coach
 **Phase Status:** Complete
 **Date:** 2026-03-20
 **Author:** Ninjacode911
@@ -423,7 +423,7 @@ Uses Zustand's `persist` middleware with `localStorage`:
 ```typescript
 persist(
   (set) => ({ /* state + actions */ }),
-  { name: 'kineticai-settings' },  // localStorage key
+  { name: 'sahiform-settings' },  // localStorage key
 );
 ```
 

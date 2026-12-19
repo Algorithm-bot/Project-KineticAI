@@ -148,7 +148,7 @@ export function SidebarNav() {
         <div className="p-2 rounded-xl bg-primary/10">
           <Activity className="h-6 w-6 text-primary" aria-hidden="true" />
         </div>
-        <span className="font-display text-lg font-bold">KineticAI</span>
+        <span className="font-display text-lg font-bold">SahiForm</span>
       </div>
 
       {/* Navigation */}

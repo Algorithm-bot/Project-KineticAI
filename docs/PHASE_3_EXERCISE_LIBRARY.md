@@ -16,7 +16,7 @@ Build a JSON-configured exercise library with 10 exercises across 4 categories, 
 
 ### Exercise Configuration Schema
 
-Every exercise in KineticAI is defined by an `ExerciseConfig` TypeScript interface (`src/types/exercise.ts`). This makes the library infinitely extensible — adding a new exercise requires only a new config file, no code changes to the analysis engine.
+Every exercise in SahiForm is defined by an `ExerciseConfig` TypeScript interface (`src/types/exercise.ts`). This makes the library infinitely extensible — adding a new exercise requires only a new config file, no code changes to the analysis engine.
 
 Each config specifies:
 

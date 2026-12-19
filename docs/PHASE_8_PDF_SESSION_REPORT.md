@@ -20,17 +20,17 @@ Generate client-side PDF session reports using pdfmake. Build a post-session rev
 Generates a complete A4 PDF report and triggers browser download. Runs entirely client-side — no data uploaded.
 
 **PDF sections:**
-1. **Header** — "KineticAI — Session Report" with date and exercise name
+1. **Header** — "SahiForm — Session Report" with date and exercise name
 2. **Summary table** — Total reps, sets, duration, avg form score
 3. **Best/worst rep** — Side-by-side display
 4. **Rep-by-rep breakdown table** — Rep #, score, duration, angle, symmetry, depth achieved (Yes/No)
 5. **AI coaching feedback** — Gemini response (if available)
-6. **Medical disclaimer** — "KineticAI is a fitness coaching tool, not a medical device..."
+6. **Medical disclaimer** — "SahiForm is a fitness coaching tool, not a medical device..."
 
 **Implementation details:**
 - Uses dynamic `import()` for pdfmake — the 975KB library is only loaded when the user clicks "Download PDF", not on page load
 - Custom type declarations in `src/types/pdfmake.d.ts` since pdfmake's TypeScript support is incomplete
-- File naming: `kineticai-{exerciseId}-{date}.pdf`
+- File naming: `sahiform-{exerciseId}-{date}.pdf`
 
 ### 2. Review Page: `src/pages/ReviewPage.tsx`
 

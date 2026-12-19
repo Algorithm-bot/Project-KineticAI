@@ -163,7 +163,7 @@ src/
 
 ---
 
-## What KineticAI Can Now Do (End of Phase 9)
+## What SahiForm Can Now Do (End of Phase 9)
 
 1. **Detect poses** in real-time via MediaPipe (33 keypoints, 3D, 30+ FPS)
 2. **Compute joint angles** for 12 joint pairs using law of cosines
