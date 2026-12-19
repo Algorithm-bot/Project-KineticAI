@@ -19,6 +19,10 @@ interface NavItem {
   badge?: number;
 }
 
+interface BottomNavProps {
+  className?: string;
+}
+
 const NAV_ITEMS: NavItem[] = [
   { path: '/', label: 'Home', icon: Home },
   { path: '/home', label: 'Exercises', icon: Dumbbell },
@@ -33,7 +37,7 @@ const QUICK_ACTIONS: NavItem[] = [
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 
-export function BottomNav() {
+export function BottomNav({ className = '' }: BottomNavProps) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -43,7 +47,7 @@ export function BottomNav() {
   };
 
   return (
-    <nav className="bottom-nav no-print" role="navigation" aria-label="Main navigation">
+    <nav className={cn('bottom-nav no-print', className)} role="navigation" aria-label="Main navigation">
       <div className="mx-auto max-w-screen-xl flex items-center justify-between px-2 sm:px-4">
         {/* Main nav items */}
         <div className="flex flex-1 justify-around">
