@@ -96,12 +96,21 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     }),
 
   incrementRep: (repData) => {
-    const { repLog } = get();
+    const { repLog, currentSet, targetReps, targetSets } = get();
     const newLog = [...repLog, repData];
+    const newRepCount = newLog.length;
     const avgScore =
       newLog.reduce((sum, r) => sum + r.formScore, 0) / newLog.length;
+
+    // Check if current set is complete
+    const setComplete = newRepCount % targetReps === 0;
+    const newCurrentSet = setComplete && currentSet < targetSets
+      ? currentSet + 1
+      : currentSet;
+
     set({
-      repCount: newLog.length,
+      repCount: newRepCount,
+      currentSet: newCurrentSet,
       repLog: newLog,
       avgFormScore: Math.round(avgScore),
     });

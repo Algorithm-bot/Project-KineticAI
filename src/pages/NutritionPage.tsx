@@ -9,6 +9,7 @@ import {
   formatMacro,
   calculatePercentage,
   getFrequentFoods,
+  calculateTargets,
 } from '@/lib/nutrition/foodDatabase';
 import { analyzeFoodWithAI, type AIFoodAnalysisResult } from '@/lib/nutrition/aiFoodAnalysis';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,7 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight, Plus, Trash2, Droplet, Flame, Drumstick, Target, Sparkles, Loader2, History, Repeat } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Droplet, Flame, Drumstick, Target, Sparkles, Loader2, History, Repeat, Calculator, ArrowUpDown, Save } from 'lucide-react';
 import { format, addDays, startOfWeek, endOfWeek, isToday } from 'date-fns';
 import { cn } from '@/lib/utils/cn';
 import { AnimatedPage } from '@/components/layout/AnimatedPage';
@@ -69,6 +70,73 @@ export function NutritionPage() {
   const [aiFoodError, setAiFoodError] = useState('');
   const [aiQuantity, setAiQuantity] = useState(100);
   const [aiUnit, setAiUnit] = useState<'g' | 'kg'>('g');
+
+  // Edit Targets state
+  const [showEditTargets, setShowEditTargets] = useState(false);
+  const [editTargets, setEditTargets] = useState<NutritionTargets>({
+    calories: 2000,
+    protein: 150,
+    carbs: 200,
+    fat: 70,
+    fiber: 25,
+  });
+  const [editTargetsError, setEditTargetsError] = useState('');
+
+  const { setTargets } = useNutritionStore();
+
+  // Initialize edit targets from current targets or calculate from profile
+  useEffect(() => {
+    if (targets) {
+      setEditTargets(targets);
+    } else if (fitnessProfile) {
+      // Calculate from profile as fallback
+      const calculated = calculateTargets(fitnessProfile);
+      setEditTargets(calculated);
+    }
+  }, [targets, fitnessProfile]);
+
+  const handleSaveTargets = () => {
+    // Validate targets
+    if (editTargets.calories < 800 || editTargets.calories > 5000) {
+      setEditTargetsError('Calories must be between 800 and 5000');
+      return;
+    }
+    if (editTargets.protein < 20 || editTargets.protein > 400) {
+      setEditTargetsError('Protein must be between 20g and 400g');
+      return;
+    }
+    if (editTargets.carbs < 20 || editTargets.carbs > 800) {
+      setEditTargetsError('Carbs must be between 20g and 800g');
+      return;
+    }
+    if (editTargets.fat < 20 || editTargets.fat > 300) {
+      setEditTargetsError('Fat must be between 20g and 300g');
+      return;
+    }
+    if (editTargets.fiber < 5 || editTargets.fiber > 100) {
+      setEditTargetsError('Fiber must be between 5g and 100g');
+      return;
+    }
+
+    // Check macro calories match (approximately)
+    const calcCalories = editTargets.protein * 4 + editTargets.carbs * 4 + editTargets.fat * 9;
+    if (Math.abs(calcCalories - editTargets.calories) > editTargets.calories * 0.15) {
+      setEditTargetsError('Macros do not match calories. Check your values.');
+      return;
+    }
+
+    setEditTargetsError('');
+    setTargets(editTargets);
+    setShowEditTargets(false);
+  };
+
+  const handleResetToProfile = () => {
+    if (fitnessProfile) {
+      const calculated = calculateTargets(fitnessProfile);
+      setEditTargets(calculated);
+      setEditTargetsError('');
+    }
+  };
 
   useEffect(() => {
     if (fitnessProfile && !targets) {
@@ -238,6 +306,94 @@ export function NutritionPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => setShowEditTargets(true)} className="gap-2">
+              <Calculator className="h-4 w-4" />
+              <span className="hidden sm:inline">Edit Targets</span>
+            </Button>
+            <Dialog open={showEditTargets} onOpenChange={setShowEditTargets}>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Calculator className="h-5 w-5" />
+                    Edit Nutrition Targets
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <p className="text-body-sm text-muted-foreground">
+                    Manually adjust your daily macro targets. Values are saved and used for progress tracking.
+                  </p>
+                  {editTargetsError && (
+                    <div className="p-3 rounded-xl bg-error/10 border border-error/20 text-error text-body-sm">
+                      {editTargetsError}
+                    </div>
+                  )}
+                  <div className="space-y-3">
+                    <TargetInput
+                      label="Calories"
+                      value={editTargets.calories}
+                      onChange={(v) => setEditTargets((prev) => ({ ...prev, calories: v }))}
+                      unit="kcal"
+                      min={800}
+                      max={5000}
+                      icon={Flame}
+                      color="accent-coral"
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <TargetInput
+                        label="Protein"
+                        value={editTargets.protein}
+                        onChange={(v) => setEditTargets((prev) => ({ ...prev, protein: v }))}
+                        unit="g"
+                        min={20}
+                        max={400}
+                        icon={Drumstick}
+                        color="error"
+                      />
+                      <TargetInput
+                        label="Carbs"
+                        value={editTargets.carbs}
+                        onChange={(v) => setEditTargets((prev) => ({ ...prev, carbs: v }))}
+                        unit="g"
+                        min={20}
+                        max={800}
+                        icon={Target}
+                        color="warning"
+                      />
+                      <TargetInput
+                        label="Fat"
+                        value={editTargets.fat}
+                        onChange={(v) => setEditTargets((prev) => ({ ...prev, fat: v }))}
+                        unit="g"
+                        min={20}
+                        max={300}
+                        icon={Target}
+                        color="accent-amber"
+                      />
+                      <TargetInput
+                        label="Fiber"
+                        value={editTargets.fiber}
+                        onChange={(v) => setEditTargets((prev) => ({ ...prev, fiber: v }))}
+                        unit="g"
+                        min={5}
+                        max={100}
+                        icon={Target}
+                        color="success"
+                      />
+                    </div>
+                  </div>
+                  <div className="pt-2 border-t border-border flex flex-col sm:flex-row gap-3">
+                    <Button variant="secondary" onClick={handleResetToProfile} className="flex-1 flex items-center justify-center gap-2">
+                      <ArrowUpDown className="h-4 w-4" />
+                      Reset from Profile
+                    </Button>
+                    <Button onClick={handleSaveTargets} className="flex-1 flex items-center justify-center gap-2">
+                      <Save className="h-4 w-4" />
+                      Save Targets
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
             <Button variant="secondary" onClick={() => handleDateChange(-1)} className="btn-icon">
               <ChevronLeft className="h-5 w-5" />
             </Button>
@@ -765,6 +921,57 @@ function StatCard({ label, value, icon }: { label: string; value: string; icon: 
       </div>
       <p className="font-display text-xl font-bold tabular-nums text-foreground">{value}</p>
       <p className="text-caption text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
+interface TargetInputProps {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  unit: string;
+  min: number;
+  max: number;
+  icon: React.ComponentType<{ className?: string }>;
+  color: string;
+}
+
+function TargetInput({ label, value, onChange, unit, min, max, icon: Icon, color }: TargetInputProps) {
+  const colorMap: Record<string, { icon: string; bg: string; border: string }> = {
+    'accent-coral': { icon: 'text-accent-coral', bg: 'bg-accent-coral/10', border: 'border-accent-coral/20' },
+    'error': { icon: 'text-error', bg: 'bg-error/10', border: 'border-error/20' },
+    'warning': { icon: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/20' },
+    'accent-amber': { icon: 'text-accent-amber', bg: 'bg-accent-amber/10', border: 'border-accent-amber/20' },
+    'success': { icon: 'text-success', bg: 'bg-success/10', border: 'border-success/20' },
+    'info': { icon: 'text-info', bg: 'bg-info/10', border: 'border-info/20' },
+  };
+
+  const colors = colorMap[color] || colorMap['primary'];
+
+  return (
+    <div className={`${colors.bg} ${colors.border} border rounded-xl p-3`}>
+      <div className="flex items-center gap-2 mb-2">
+        <Icon className={cn('h-5 w-5', colors.icon)} />
+        <Label className="text-body-sm font-medium text-foreground">{label}</Label>
+      </div>
+      <div className="flex items-center gap-2">
+        <Input
+          type="number"
+          min={min}
+          max={max}
+          step={unit === 'kcal' ? 50 : 1}
+          value={value}
+          onChange={(e) => {
+            const num = parseInt(e.target.value);
+            if (!isNaN(num) && num >= min && num <= max) {
+              onChange(num);
+            }
+          }}
+          className="w-24 text-center font-mono font-bold"
+          inputMode="numeric"
+        />
+        <span className="text-caption text-muted-foreground">{unit}</span>
+      </div>
     </div>
   );
 }

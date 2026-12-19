@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { getScoreColor } from '@/lib/utils/formatters';
 import { formatTime } from '@/lib/utils/formatters';
-import { Activity, Target, Timer, TrendingUp, Circle } from 'lucide-react';
+import { Activity, Target, Timer, TrendingUp, Circle, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
 const MotionCard = motion.create(Card);
@@ -17,6 +17,9 @@ const severityStyles = {
 
 export function MetricsPanel() {
   const repCount = useSessionStore((s) => s.repCount);
+  const currentSet = useSessionStore((s) => s.currentSet);
+  const targetReps = useSessionStore((s) => s.targetReps);
+  const targetSets = useSessionStore((s) => s.targetSets);
   const currentFormScore = useSessionStore((s) => s.currentFormScore);
   const avgFormScore = useSessionStore((s) => s.avgFormScore);
   const elapsed = useSessionStore((s) => s.elapsed);
@@ -27,19 +30,48 @@ export function MetricsPanel() {
 
   const cueStyle = currentCue ? severityStyles[currentCue.severity] : severityStyles.info;
 
+  // Calculate reps in current set (1-based)
+  const repsInCurrentSet = ((repCount - 1) % targetReps) + 1;
+  const isSetComplete = repCount > 0 && repCount % targetReps === 0;
+  const isSessionComplete = repCount >= targetReps * targetSets;
+
   return (
     <div className="flex h-full flex-col gap-3 p-4">
-      {/* Rep Counter — large, visible from 2m away */}
+      {/* Sets & Reps Counter — large, visible from 2m away */}
       <Card className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
         <CardHeader className="pb-2 relative z-10">
           <CardTitle className="flex items-center gap-2 text-caption text-muted-foreground">
             <Target className="h-4 w-4" />
-            Reps
+            Set {currentSet} of {targetSets}
           </CardTitle>
         </CardHeader>
         <CardContent className="relative z-10">
-          <p className="font-display text-6xl font-bold tabular-nums text-foreground">{repCount}</p>
+          <div className="flex flex-col items-center">
+            <p className="font-display text-6xl font-bold tabular-nums text-foreground">
+              {isSetComplete && !isSessionComplete
+                ? (
+                  <span className="relative">
+                    {repsInCurrentSet}
+                    <RotateCcw className="absolute -top-2 -right-2 h-5 w-5 text-primary/60 animate-spin" />
+                  </span>
+                )
+                : repsInCurrentSet}
+            </p>
+            <div className="flex items-center gap-1 mt-1">
+              <span className="text-body-sm text-muted-foreground">/ {targetReps} reps</span>
+              {isSetComplete && !isSessionComplete && (
+                <span className="text-caption font-medium text-primary animate-pulse">
+                  Set complete — Rest
+                </span>
+              )}
+              {isSessionComplete && (
+                <span className="text-caption font-medium text-success animate-pulse">
+                  All sets complete!
+                </span>
+              )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 

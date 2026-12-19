@@ -36,12 +36,13 @@ const createJointGroupHistory = (): JointGroupHistory => ({
 
 // Detection tuning
 const HISTORY_FRAMES = 30; // ~3s at 10Hz
-const MIN_FRAMES_FOR_DETECTION = 20; // ~2s at 10Hz
-const MISMATCH_FRAMES_TO_TRIGGER = 5; // ~0.5s of consistent mismatch
-const CLEAR_FRAMES_TO_RESET = 10; // ~1s of clean data
-const WARNING_REPEAT_MS = 4000;
+const MIN_FRAMES_FOR_DETECTION = 15; // ~1.5s at 10Hz - faster initial detection
+const MISMATCH_FRAMES_TO_TRIGGER = 3; // ~0.3s of consistent mismatch - faster trigger
+const CLEAR_FRAMES_TO_RESET = 8; // ~0.8s of clean data
+const WARNING_REPEAT_MS = 3000; // 3s repeat - more responsive
 const LOWER_BODY_MOVING = 25; // degrees: squats move knees/hips 50°+, curl sway rarely > ~10°
-const UPPER_BODY_MOVING = 20; // degrees
+const UPPER_BODY_MOVING = 15; // degrees - more sensitive to arm movement
+const LOWER_BODY_STILL_THRESHOLD = 25; // degrees: max lower-body variance when "still" (was LOWER_BODY_MOVING * 0.6 = 15)
 
 /**
  * Main session controller hook.
@@ -128,6 +129,19 @@ export function useExerciseSession({
         (Object.keys(groups) as Array<keyof JointGroupHistory>).forEach((group) => {
           const h = groups[group];
           if (h.length >= 10) groupVariance[group] = Math.max(...h) - Math.min(...h);
+        });
+
+        // Debug logging for wrong exercise detection
+        const upper = Math.max(groupVariance.shoulders || 0, groupVariance.elbows || 0, groupVariance.wrists || 0);
+        const lower = Math.max(groupVariance.hips || 0, groupVariance.knees || 0, groupVariance.ankles || 0);
+        console.log('[WrongExerciseDetection]', {
+          exercise: exercise.name,
+          expectedType: getExerciseMovementType(exercise),
+          upperVariance: upper.toFixed(1),
+          lowerVariance: lower.toFixed(1),
+          groupVariance,
+          upperThreshold: UPPER_BODY_MOVING,
+          lowerThreshold: LOWER_BODY_STILL_THRESHOLD,
         });
 
         const reason = detectExerciseMismatch(groupVariance, exercise);
@@ -360,7 +374,7 @@ function detectExerciseMismatch(
   }
 
   // Lower-body exercise but legs are barely moving while arms are
-  if (expected === 'lower-body' && upper > UPPER_BODY_MOVING && lower < LOWER_BODY_MOVING * 0.6) {
+  if (expected === 'lower-body' && upper > UPPER_BODY_MOVING && lower < LOWER_BODY_STILL_THRESHOLD) {
     return `You're doing an arm exercise, not ${exercise.name}. Use your legs.`;
   }
 
