@@ -5,7 +5,7 @@
   "description": "Real-time AI form coaching platform — browser-native, zero-install, privacy-first",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node --max-old-space-size=2048 node_modules/vite/bin/vite.js",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -28,6 +28,7 @@
     "firebase": "^13.5.1",
     "framer-motion": "^12.38.0",
     "lucide-react": "^0.577.0",
+    "onnxruntime-web": "^1.31.1",
     "pdfmake": "^0.3.7",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

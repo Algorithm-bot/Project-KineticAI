@@ -7,11 +7,13 @@ import { useSessionStore } from '@/stores/sessionStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import type { Landmark, JointAngle } from '@/types/pose';
 import type { NormalizedLandmark } from '@mediapipe/tasks-vision';
+import { TemporalSmoother } from '@/lib/pose/temporalSmoother';
 
 interface UsePoseDetectionOptions {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   enabled: boolean;
+  exerciseId?: string; // For resetting smoother when exercise changes
 }
 
 interface UsePoseDetectionReturn {
@@ -35,12 +37,16 @@ export function usePoseDetection({
   videoRef,
   canvasRef,
   enabled,
+  exerciseId,
 }: UsePoseDetectionOptions): UsePoseDetectionReturn {
   const landmarksRef = useRef<Landmark[]>([]);
   const jointAnglesRef = useRef<JointAngle[]>([]);
   const detectorRef = useRef<PoseLandmarker | null>(null);
   const animFrameRef = useRef<number>(0);
   const lastTimestampRef = useRef<number>(0);
+
+  // Temporal smoother for landmark stabilization
+  const smootherRef = useRef<TemporalSmoother>(new TemporalSmoother());
 
   // Use useState for values that consumers need to react to
   const [isModelLoaded, setIsModelLoaded] = useState(false);
@@ -56,6 +62,15 @@ export function usePoseDetection({
   // Use refs for hot-path values to avoid recreating the detection loop
   const showAnglesRef = useRef(useSettingsStore.getState().showAngles);
   const setFPSRef = useRef(useSessionStore.getState().setFPS);
+
+  // Reset smoother when exercise changes
+  const prevExerciseIdRef = useRef<string | undefined>(exerciseId);
+  useEffect(() => {
+    if (exerciseId !== prevExerciseIdRef.current) {
+      smootherRef.current.reset();
+      prevExerciseIdRef.current = exerciseId;
+    }
+  }, [exerciseId]);
 
   // Keep refs in sync with store changes without causing loop recreation
   useEffect(() => {
@@ -140,19 +155,22 @@ export function usePoseDetection({
       const results = detector.detectForVideo(video, timestamp);
 
       if (results.landmarks && results.landmarks.length > 0) {
-        const landmarks = results.landmarks[0].map(normalizeLandmark);
-        landmarksRef.current = landmarks;
+        const rawLandmarks = results.landmarks[0].map(normalizeLandmark);
 
-        // Compute joint angles every frame
-        const angles = computeJointAngles(landmarks);
+        // Apply temporal smoothing to stabilize landmarks
+        const smoothedLandmarks = smootherRef.current.smooth(rawLandmarks);
+        landmarksRef.current = smoothedLandmarks;
+
+        // Compute joint angles every frame using smoothed landmarks
+        const angles = computeJointAngles(smoothedLandmarks);
         jointAnglesRef.current = angles;
 
         // Build angle labels for overlay if enabled
         const angleLabels = showAnglesRef.current
-          ? getAngleLabels(landmarks, angles)
+          ? getAngleLabels(smoothedLandmarks, angles)
           : undefined;
 
-        renderSkeleton(ctx, landmarks, canvas.width, canvas.height, {
+        renderSkeleton(ctx, smoothedLandmarks, canvas.width, canvas.height, {
           showAngles: showAnglesRef.current,
           angleLabels,
         });

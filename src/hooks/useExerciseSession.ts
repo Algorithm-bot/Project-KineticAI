@@ -3,10 +3,17 @@ import type { ExerciseConfig } from '@/types/exercise';
 import type { JointAngle, Landmark } from '@/types/pose';
 import { useSessionStore } from '@/stores/sessionStore';
 import { createRepCounter, processAngle, type RepCounterState } from '@/lib/analysis/repCounter';
+import {
+  createAdaptiveRepCounter,
+  processAdaptiveAngle,
+  resetAdaptiveCounter,
+  type AdaptiveRepCounterState,
+} from '@/lib/analysis/adaptiveRepCounter';
 import { scoreRep } from '@/lib/analysis/formScorer';
 import { detectFatigue } from '@/lib/analysis/fatigueDetector';
 import { generateCue } from '@/lib/coaching/ruleBasedCues';
-import { computeSymmetryScore, getAngleByName } from '@/lib/analysis/jointAngleEngine';
+import { computeSymmetryScore } from '@/lib/analysis/jointAngleEngine';
+import { MIN_VISIBILITY_FOR_REP_COUNTING } from '@/data/constants';
 
 interface UseExerciseSessionOptions {
   exercise: ExerciseConfig | null;
@@ -36,24 +43,28 @@ const createJointGroupHistory = (): JointGroupHistory => ({
 
 // Detection tuning
 const HISTORY_FRAMES = 30; // ~3s at 10Hz
-const MIN_FRAMES_FOR_DETECTION = 15; // ~1.5s at 10Hz - faster initial detection
-const MISMATCH_FRAMES_TO_TRIGGER = 3; // ~0.3s of consistent mismatch - faster trigger
-const CLEAR_FRAMES_TO_RESET = 8; // ~0.8s of clean data
-const WARNING_REPEAT_MS = 3000; // 3s repeat - more responsive
-const LOWER_BODY_MOVING = 25; // degrees: squats move knees/hips 50°+, curl sway rarely > ~10°
-const UPPER_BODY_MOVING = 15; // degrees - more sensitive to arm movement
-const LOWER_BODY_STILL_THRESHOLD = 25; // degrees: max lower-body variance when "still" (was LOWER_BODY_MOVING * 0.6 = 15)
+const MIN_FRAMES_FOR_DETECTION = 15;
+const MISMATCH_FRAMES_TO_TRIGGER = 3;
+const CLEAR_FRAMES_TO_RESET = 8;
+const WARNING_REPEAT_MS = 3000;
+const LOWER_BODY_MOVING = 25;
+const UPPER_BODY_MOVING = 15;
+const LOWER_BODY_STILL_THRESHOLD = 25;
 
 /**
  * Main session controller hook.
- * Processes each frame's joint angles through the rep counter, form scorer,
+ * Processes each frame's joint angles through the adaptive rep counter, form scorer,
  * fatigue detector, and coaching cue generator.
  */
 export function useExerciseSession({
   exercise,
   // landmarksRef reserved for calibration (Phase 6)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  landmarksRef: _landmarksRef,
   jointAnglesRef,
 }: UseExerciseSessionOptions) {
+  // Use adaptive rep counter as primary, fallback to original for compatibility
+  const adaptiveCounterRef = useRef<AdaptiveRepCounterState | null>(null);
   const repCounterRef = useRef<RepCounterState>(createRepCounter());
   const lastCueTimeRef = useRef(0);
   const eccentricStartRef = useRef(0);
@@ -87,15 +98,18 @@ export function useExerciseSession({
     jointGroupHistoryRef.current = createJointGroupHistory();
   }, []);
 
-  // Reset rep counter and detection state when exercise changes
+  // Initialize/reset adaptive counter when exercise changes
   useEffect(() => {
-    repCounterRef.current = createRepCounter();
-    resetMismatchState();
+    if (exercise) {
+      adaptiveCounterRef.current = createAdaptiveRepCounter(exercise);
+      repCounterRef.current = createRepCounter();
+      resetMismatchState();
+    }
   }, [exercise?.id, resetMismatchState]);
 
   // Main analysis loop — polls at 10Hz
   useEffect(() => {
-    if (status !== 'active' || !exercise) return;
+    if (status !== 'active' || !exercise || !adaptiveCounterRef.current) return;
 
     const interval = setInterval(() => {
       const angles = jointAnglesRef.current;
@@ -103,6 +117,7 @@ export function useExerciseSession({
 
       const now = Date.now();
       const store = storeRef.current;
+      const adaptiveCounter = adaptiveCounterRef.current!;
 
       // ===== TRACK ALL JOINT GROUPS (runs even if primary angle is missing) =====
       const groups = jointGroupHistoryRef.current;
@@ -112,6 +127,9 @@ export function useExerciseSession({
       };
 
       angles.forEach((a) => {
+        // Only track high-confidence angles for reliable detection
+        if (a.confidence < MIN_VISIBILITY_FOR_REP_COUNTING) return;
+
         const name = a.name.toLowerCase();
         if (name.includes('shoulder')) addToGroup('shoulders', a.angle);
         else if (name.includes('elbow')) addToGroup('elbows', a.angle);
@@ -129,19 +147,6 @@ export function useExerciseSession({
         (Object.keys(groups) as Array<keyof JointGroupHistory>).forEach((group) => {
           const h = groups[group];
           if (h.length >= 10) groupVariance[group] = Math.max(...h) - Math.min(...h);
-        });
-
-        // Debug logging for wrong exercise detection
-        const upper = Math.max(groupVariance.shoulders || 0, groupVariance.elbows || 0, groupVariance.wrists || 0);
-        const lower = Math.max(groupVariance.hips || 0, groupVariance.knees || 0, groupVariance.ankles || 0);
-        console.log('[WrongExerciseDetection]', {
-          exercise: exercise.name,
-          expectedType: getExerciseMovementType(exercise),
-          upperVariance: upper.toFixed(1),
-          lowerVariance: lower.toFixed(1),
-          groupVariance,
-          upperThreshold: UPPER_BODY_MOVING,
-          lowerThreshold: LOWER_BODY_STILL_THRESHOLD,
         });
 
         const reason = detectExerciseMismatch(groupVariance, exercise);
@@ -180,18 +185,20 @@ export function useExerciseSession({
       // While the wrong exercise is being done, don't count reps or show other cues
       if (mismatchActiveRef.current) return;
 
-      // ===== REP COUNTING =====
+      // ===== REP COUNTING (Adaptive) =====
       const primaryAngle = getPrimaryAngle(angles, exercise);
       if (primaryAngle === null) return;
 
-      // Track eccentric phase start
-      const counter = repCounterRef.current;
-      if (counter.phase === 'standing') {
+      // Track eccentric phase start for form scoring
+      if (adaptiveCounter.phase === 'standing') {
         eccentricStartRef.current = now;
       }
 
-      // Process angle through rep counter state machine
-      const repEvent = processAngle(counter, primaryAngle, exercise, now);
+      // Process through adaptive rep counter
+      const repEvent = processAdaptiveAngle(adaptiveCounter, primaryAngle, exercise, now);
+
+      // Also update legacy counter for compatibility
+      processAngle(repCounterRef.current, primaryAngle, exercise, now);
 
       if (repEvent) {
         // Rep completed — score it
@@ -243,7 +250,7 @@ export function useExerciseSession({
       // Generate real-time coaching cues (throttled to every 3 seconds)
       if (now - lastCueTimeRef.current > 3000) {
         const symmetryScore = computeSymmetryScore(angles);
-        const cue = generateCue(angles, exercise, counter.phase, symmetryScore);
+        const cue = generateCue(angles, exercise, adaptiveCounter.phase, symmetryScore);
         if (cue) {
           store.setCurrentCue(cue);
           lastCueTimeRef.current = now;
@@ -255,7 +262,8 @@ export function useExerciseSession({
   }, [status, exercise, jointAnglesRef]);
 
   const handleStart = useCallback(() => {
-    if (!exercise) return;
+    if (!exercise || !adaptiveCounterRef.current) return;
+    resetAdaptiveCounter(adaptiveCounterRef.current, exercise);
     repCounterRef.current = createRepCounter();
     resetMismatchState();
     eccentricStartRef.current = Date.now();
@@ -267,13 +275,17 @@ export function useExerciseSession({
   }, [endSession]);
 
   const handleReset = useCallback(() => {
+    if (exercise && adaptiveCounterRef.current) {
+      resetAdaptiveCounter(adaptiveCounterRef.current, exercise);
+    }
     repCounterRef.current = createRepCounter();
     resetMismatchState();
     resetSession();
-  }, [resetSession, resetMismatchState]);
+  }, [exercise, resetSession, resetMismatchState]);
 
   return {
     repCounterRef,
+    adaptiveCounterRef,
     handleStart,
     handleEnd,
     handleReset,
@@ -293,7 +305,15 @@ function getPrimaryAngle(angles: JointAngle[], exercise: ExerciseConfig): number
   const jointName = vertexNames[exercise.primaryJoint.vertex];
   if (!jointName) return null;
 
-  return getAngleByName(angles, jointName);
+  const angleObj = angles.find((a) => a.name === jointName);
+  if (!angleObj) return null;
+
+  // Check confidence for reliable rep counting
+  if (angleObj.confidence < MIN_VISIBILITY_FOR_REP_COUNTING) {
+    return null;
+  }
+
+  return angleObj.angle;
 }
 
 /** Map exercise primary joint config to a joint name for display */
@@ -330,8 +350,7 @@ function getExerciseMovementType(exercise: ExerciseConfig): MovementType {
     return 'lower-body';
   }
 
-  // Upper body: decided by primary joint, not category, so a bicep curl
-  // is recognised even if its category string differs from expectations.
+  // Upper body: decided by primary joint, not category
   if (
     primaryJoint.includes('elbow') ||
     primaryJoint.includes('wrist') ||
@@ -358,7 +377,7 @@ function detectExerciseMismatch(
   exercise: ExerciseConfig,
 ): string | null {
   const expected = getExerciseMovementType(exercise);
-  if (expected === 'unknown' || expected === 'full-body') return null; // too ambiguous to police
+  if (expected === 'unknown' || expected === 'full-body') return null;
 
   const g = (k: string) => groupVariance[k] || 0;
   const lower = Math.max(g('hips'), g('knees'), g('ankles'));
@@ -370,7 +389,7 @@ function detectExerciseMismatch(
     lower > LOWER_BODY_MOVING &&
     lower > upper
   ) {
-    return `You're doing a leg exercise  not ${exercise.name}. Keep your legs still.`;
+    return `You're doing a leg exercise, not ${exercise.name}. Keep your legs still.`;
   }
 
   // Lower-body exercise but legs are barely moving while arms are

@@ -43,6 +43,7 @@ export function SessionPage() {
     videoRef,
     canvasRef,
     enabled: cameraStatus === 'active',
+    exerciseId,
   });
 
   const { handleStart, handleEnd, handleReset } = useExerciseSession({

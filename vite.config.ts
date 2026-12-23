@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+import { fileURLToPath } from 'url'
+import { dirname, resolve } from 'path'
 import { VitePWA } from 'vite-plugin-pwa'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   server: {
@@ -72,14 +75,14 @@ export default defineConfig({
         ],
       },
       devOptions: {
-        enabled: true,
+        enabled: false,
       },
     }),
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@mediapipe/tasks-vision': path.resolve(
+      '@': resolve(__dirname, './src'),
+      '@mediapipe/tasks-vision': resolve(
         __dirname,
         'node_modules/@mediapipe/tasks-vision/vision_bundle.mjs',
       ),

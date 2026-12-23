@@ -6,7 +6,7 @@ let poseLandmarker: PoseLandmarker | null = null;
 let currentModel: ModelPreference | null = null;
 
 export async function initPoseLandmarker(
-  modelVariant: ModelPreference = 'lite',
+  modelVariant: ModelPreference = 'heavy',
 ): Promise<PoseLandmarker> {
   // Return cached instance if same model already loaded
   if (poseLandmarker && currentModel === modelVariant) {

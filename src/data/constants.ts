@@ -1,7 +1,10 @@
 import { LandmarkIndex, type JointPair } from '@/types/pose';
 
 /** Minimum keypoint confidence threshold — below this, keypoint is excluded */
-export const MIN_CONFIDENCE = 0.3;
+export const MIN_CONFIDENCE = 0.5;
+
+/** Minimum visibility threshold for a keypoint to be counted in rep detection */
+export const MIN_VISIBILITY_FOR_REP_COUNTING = 0.6;
 
 /** MediaPipe WASM files CDN path — pinned to match installed npm version */
 export const MEDIAPIPE_WASM_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.33/wasm';
