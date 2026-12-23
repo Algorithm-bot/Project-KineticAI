@@ -17,7 +17,7 @@ import { VoiceCoach } from '@/components/session/VoiceCoach';
 import { CameraOverlay } from '@/components/session/CameraOverlay';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Activity, ArrowLeft, Brain, Camera, CameraOff, Eye, EyeOff, Mic, MicOff, X, Maximize2, Minimize2 } from 'lucide-react';
+import { Activity, ArrowLeft, Brain, Camera, CameraOff, Eye, EyeOff, Mic, MicOff, SwitchCamera, X, Maximize2, Minimize2 } from 'lucide-react';
 import { playRepBeep } from '@/lib/utils/audio';
 import { useVoiceCoaching } from '@/hooks/useVoiceCoaching';
 import { useAICoaching } from '@/hooks/useAICoaching';
@@ -36,7 +36,15 @@ export function SessionPage() {
   const aiCoaching = useSettingsStore((s) => s.aiCoaching);
   const setAICoaching = useSettingsStore((s) => s.setAICoaching);
 
-  const { videoRef, status: cameraStatus, error: cameraError, startCamera, stopCamera } = useCamera(cameraDeviceId);
+  const {
+    videoRef,
+    status: cameraStatus,
+    error: cameraError,
+    startCamera,
+    stopCamera,
+    facingMode,
+    switchFacingMode,
+  } = useCamera(cameraDeviceId);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const { landmarksRef, jointAnglesRef } = usePoseDetection({
@@ -115,6 +123,10 @@ export function SessionPage() {
     }
   }, [cameraStatus, stopCamera, startCamera]);
 
+  const handleSwitchCamera = useCallback(async () => {
+    await switchFacingMode();
+  }, [switchFacingMode]);
+
   const handleToggleVoice = useCallback(() => {
     setVoiceCoaching(!voiceCoaching);
   }, [voiceCoaching, setVoiceCoaching]);
@@ -184,6 +196,17 @@ export function SessionPage() {
             <Brain className="h-5 w-5" />
           </Button>
           <Button
+            variant="ghost"
+            size="icon"
+            className="btn-icon"
+            onClick={handleSwitchCamera}
+            disabled={cameraStatus === 'requesting'}
+            title={facingMode === 'user' ? 'Switch to rear camera' : 'Switch to front camera'}
+            aria-label={facingMode === 'user' ? 'Switch to rear camera' : 'Switch to front camera'}
+          >
+            <SwitchCamera className="h-5 w-5" />
+          </Button>
+          <Button
             variant={cameraStatus === 'active' ? 'secondary' : 'ghost'}
             size="icon"
             className="btn-icon"
@@ -210,13 +233,13 @@ export function SessionPage() {
         <div className="relative flex w-full lg:w-[70%] items-center justify-center bg-black">
           <video
             ref={videoRef}
-            className="h-full w-full -scale-x-100 object-cover"
+            className={cn('h-full w-full object-cover', facingMode === 'user' && '-scale-x-100')}
             playsInline
             muted
           />
           <canvas
             ref={canvasRef}
-            className="pointer-events-none absolute inset-0 h-full w-full -scale-x-100"
+            className={cn('pointer-events-none absolute inset-0 h-full w-full', facingMode === 'user' && '-scale-x-100')}
           />
 
           {/* FPS overlay */}

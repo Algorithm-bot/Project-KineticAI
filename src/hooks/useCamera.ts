@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type CameraStatus = 'idle' | 'requesting' | 'active' | 'denied' | 'error';
+export type CameraFacingMode = 'user' | 'environment';
 
 interface UseCameraReturn {
   videoRef: React.RefObject<HTMLVideoElement | null>;
@@ -10,6 +11,8 @@ interface UseCameraReturn {
   stopCamera: () => void;
   devices: MediaDeviceInfo[];
   switchCamera: (deviceId: string) => Promise<void>;
+  facingMode: CameraFacingMode;
+  switchFacingMode: () => Promise<void>;
 }
 
 export function useCamera(preferredDeviceId?: string | null): UseCameraReturn {
@@ -18,6 +21,7 @@ export function useCamera(preferredDeviceId?: string | null): UseCameraReturn {
   const [status, setStatus] = useState<CameraStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
+  const [facingMode, setFacingMode] = useState<CameraFacingMode>('user');
 
   // Enumerate available cameras
   const enumerateDevices = useCallback(async () => {
@@ -43,7 +47,10 @@ export function useCamera(preferredDeviceId?: string | null): UseCameraReturn {
     setStatus('idle');
   }, []);
 
-  const startCamera = useCallback(async (deviceId?: string) => {
+  const startCamera = useCallback(async (
+    deviceId?: string,
+    requestedFacingMode: CameraFacingMode = 'user',
+  ) => {
     setStatus('requesting');
     setError(null);
 
@@ -53,14 +60,21 @@ export function useCamera(preferredDeviceId?: string | null): UseCameraReturn {
           width: { ideal: 1280 },
           height: { ideal: 720 },
           frameRate: { ideal: 30 },
-          facingMode: 'user',
-          ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+          ...(deviceId
+            ? { deviceId: { exact: deviceId } }
+            : { facingMode: { ideal: requestedFacingMode } }),
         },
         audio: false,
       };
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
       streamRef.current = stream;
+      const activeFacingMode = stream.getVideoTracks()[0]?.getSettings().facingMode;
+      setFacingMode(
+        activeFacingMode === 'environment' || activeFacingMode === 'user'
+          ? activeFacingMode
+          : requestedFacingMode,
+      );
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -86,6 +100,12 @@ export function useCamera(preferredDeviceId?: string | null): UseCameraReturn {
     await startCamera(deviceId);
   }, [stopCamera, startCamera]);
 
+  const switchFacingMode = useCallback(async () => {
+    const nextFacingMode: CameraFacingMode = facingMode === 'user' ? 'environment' : 'user';
+    stopCamera();
+    await startCamera(undefined, nextFacingMode);
+  }, [facingMode, stopCamera, startCamera]);
+
   // Start with preferred device
   const startCameraWithPreferred = useCallback(async () => {
     await startCamera(preferredDeviceId ?? undefined);
@@ -110,5 +130,7 @@ export function useCamera(preferredDeviceId?: string | null): UseCameraReturn {
     stopCamera,
     devices,
     switchCamera,
+    facingMode,
+    switchFacingMode,
   };
 }
