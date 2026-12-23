@@ -62,9 +62,9 @@ export function FormVisualFeedback({
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           className="relative"
-          style={{ width: 160, height: 160 }}
+          style={{ width: 'clamp(120px, 35vw, 160px)', height: 'clamp(120px, 35vw, 160px)' }}
         >
-          <svg className="w-full h-full transform -rotate-90">
+          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
             {/* Background circle */}
             <circle
               cx="80"
@@ -95,7 +95,7 @@ export function FormVisualFeedback({
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <motion.span
               key={currentFormScore}
-              className="font-display text-4xl font-bold tabular-nums"
+              className="font-display text-3xl sm:text-4xl font-bold tabular-nums"
               style={{ color: scoreColor }}
               animate={{ scale: [1, 1.1, 1] }}
               transition={{ duration: 0.3 }}

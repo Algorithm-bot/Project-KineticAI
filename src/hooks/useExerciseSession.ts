@@ -14,42 +14,25 @@ import { detectFatigue } from '@/lib/analysis/fatigueDetector';
 import { generateCue } from '@/lib/coaching/ruleBasedCues';
 import { computeSymmetryScore } from '@/lib/analysis/jointAngleEngine';
 import { MIN_VISIBILITY_FOR_REP_COUNTING } from '@/data/constants';
+import {
+  detectExerciseMismatch,
+  getPrimaryAngle,
+  createJointGroupHistory,
+  type JointGroupHistory,
+  MISMATCH_FRAMES_TO_TRIGGER,
+  CLEAR_FRAMES_TO_RESET,
+  WARNING_REPEAT_MS,
+  NO_PERSON_FRAMES_TO_TRIGGER,
+  NO_PERSON_CLEAR_FRAMES,
+  MIN_FRAMES_FOR_DETECTION,
+  HISTORY_FRAMES,
+} from '@/lib/analysis/exerciseDetection';
 
 interface UseExerciseSessionOptions {
   exercise: ExerciseConfig | null;
   landmarksRef: React.RefObject<Landmark[]>;
   jointAnglesRef: React.RefObject<JointAngle[]>;
 }
-
-type JointGroupHistory = {
-  shoulders: number[];
-  elbows: number[];
-  wrists: number[];
-  hips: number[];
-  knees: number[];
-  ankles: number[];
-  spine: number[];
-};
-
-const createJointGroupHistory = (): JointGroupHistory => ({
-  shoulders: [],
-  elbows: [],
-  wrists: [],
-  hips: [],
-  knees: [],
-  ankles: [],
-  spine: [],
-});
-
-// Detection tuning
-const HISTORY_FRAMES = 30; // ~3s at 10Hz
-const MIN_FRAMES_FOR_DETECTION = 15;
-const MISMATCH_FRAMES_TO_TRIGGER = 3;
-const CLEAR_FRAMES_TO_RESET = 8;
-const WARNING_REPEAT_MS = 3000;
-const LOWER_BODY_MOVING = 25;
-const UPPER_BODY_MOVING = 15;
-const LOWER_BODY_STILL_THRESHOLD = 25;
 
 /**
  * Main session controller hook.
@@ -58,9 +41,7 @@ const LOWER_BODY_STILL_THRESHOLD = 25;
  */
 export function useExerciseSession({
   exercise,
-  // landmarksRef reserved for calibration (Phase 6)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  landmarksRef: _landmarksRef,
+  landmarksRef,
   jointAnglesRef,
 }: UseExerciseSessionOptions) {
   // Use adaptive rep counter as primary, fallback to original for compatibility
@@ -95,8 +76,17 @@ export function useExerciseSession({
     clearStreakRef.current = 0;
     mismatchActiveRef.current = false;
     lastWrongExerciseWarnRef.current = 0;
+    noPersonStreakRef.current = 0;
+    personDetectedStreakRef.current = 0;
+    noPersonActiveRef.current = false;
     jointGroupHistoryRef.current = createJointGroupHistory();
   }, []);
+
+  // Person detection state
+  const noPersonStreakRef = useRef(0);
+  const personDetectedStreakRef = useRef(0);
+  const noPersonActiveRef = useRef(false);
+  const lastNoPersonWarnRef = useRef(0);
 
   // Initialize/reset adaptive counter when exercise changes
   useEffect(() => {
@@ -112,14 +102,63 @@ export function useExerciseSession({
     if (status !== 'active' || !exercise || !adaptiveCounterRef.current) return;
 
     const interval = setInterval(() => {
+      const landmarks = landmarksRef.current;
       const angles = jointAnglesRef.current;
-      if (!angles || angles.length === 0) return;
-
       const now = Date.now();
       const store = storeRef.current;
       const adaptiveCounter = adaptiveCounterRef.current!;
 
-      // ===== TRACK ALL JOINT GROUPS (runs even if primary angle is missing) =====
+      // ===== PERSON DETECTION =====
+      // Check if person is currently visible (has landmarks with sufficient confidence)
+      const hasPerson = landmarks && landmarks.length > 0;
+      const hasValidAngles = angles && angles.length > 0;
+
+      // Update person detection streaks
+      if (hasPerson && hasValidAngles) {
+        personDetectedStreakRef.current++;
+        noPersonStreakRef.current = 0;
+      } else {
+        noPersonStreakRef.current++;
+        personDetectedStreakRef.current = 0;
+      }
+
+      // Trigger "no person" warning after threshold
+      if (noPersonStreakRef.current >= NO_PERSON_FRAMES_TO_TRIGGER) {
+        noPersonActiveRef.current = true;
+      }
+      // Clear "no person" state when person is detected again
+      if (personDetectedStreakRef.current >= NO_PERSON_CLEAR_FRAMES) {
+        noPersonActiveRef.current = false;
+      }
+
+      // Show "no person" warning (throttled)
+      if (
+        noPersonActiveRef.current &&
+        now - lastNoPersonWarnRef.current >= WARNING_REPEAT_MS
+      ) {
+        lastNoPersonWarnRef.current = now;
+        lastCueTimeRef.current = now;
+        store.setCurrentCue({
+          message: '⚠️ No person detected. Please step into the camera frame.',
+          severity: 'warning',
+          jointName: 'no-person',
+          timestamp: now,
+        });
+      }
+
+      // If no person detected, clear joint group history and skip analysis
+      if (!hasPerson || !hasValidAngles) {
+        // Gradually decay joint group history when no person
+        if (noPersonStreakRef.current > 5) {
+          const groups = jointGroupHistoryRef.current;
+          (Object.keys(groups) as Array<keyof JointGroupHistory>).forEach((group) => {
+            if (groups[group].length > 0) groups[group].shift();
+          });
+        }
+        return;
+      }
+
+      // ===== TRACK ALL JOINT GROUPS (only when person is detected) =====
       const groups = jointGroupHistoryRef.current;
       const addToGroup = (group: keyof JointGroupHistory, angle: number) => {
         groups[group].push(angle);
@@ -140,7 +179,7 @@ export function useExerciseSession({
         else if (name.includes('spine') || name.includes('torso')) addToGroup('spine', a.angle);
       });
 
-      // ===== WRONG EXERCISE DETECTION =====
+      // ===== WRONG EXERCISE DETECTION (only when person is clearly detected) =====
       const maxHistory = Math.max(...Object.values(groups).map((h) => h.length));
       if (maxHistory >= MIN_FRAMES_FOR_DETECTION) {
         const groupVariance: Record<string, number> = {};
@@ -259,7 +298,7 @@ export function useExerciseSession({
     }, 100); // 10Hz — sufficient for rep counting
 
     return () => clearInterval(interval);
-  }, [status, exercise, jointAnglesRef]);
+  }, [status, exercise, jointAnglesRef, landmarksRef]);
 
   const handleStart = useCallback(() => {
     if (!exercise || !adaptiveCounterRef.current) return;
@@ -290,112 +329,4 @@ export function useExerciseSession({
     handleEnd,
     handleReset,
   };
-}
-
-/** Extract the primary joint angle from the angles array based on exercise config */
-function getPrimaryAngle(angles: JointAngle[], exercise: ExerciseConfig): number | null {
-  const vertexNames: Record<number, string> = {
-    25: 'Left Knee', 26: 'Right Knee',
-    23: 'Left Hip', 24: 'Right Hip',
-    13: 'Left Elbow', 14: 'Right Elbow',
-    11: 'Left Shoulder', 12: 'Right Shoulder',
-    27: 'Left Ankle', 28: 'Right Ankle',
-  };
-
-  const jointName = vertexNames[exercise.primaryJoint.vertex];
-  if (!jointName) return null;
-
-  const angleObj = angles.find((a) => a.name === jointName);
-  if (!angleObj) return null;
-
-  // Check confidence for reliable rep counting
-  if (angleObj.confidence < MIN_VISIBILITY_FOR_REP_COUNTING) {
-    return null;
-  }
-
-  return angleObj.angle;
-}
-
-/** Map exercise primary joint config to a joint name for display */
-function getPrimaryJointName(exercise: ExerciseConfig): string {
-  const vertexNames: Record<number, string> = {
-    25: 'Knee', 26: 'Knee',
-    23: 'Hip', 24: 'Hip',
-    13: 'Elbow', 14: 'Elbow',
-    11: 'Shoulder', 12: 'Shoulder',
-    27: 'Ankle', 28: 'Ankle',
-  };
-  return vertexNames[exercise.primaryJoint.vertex] ?? 'Joint';
-}
-
-type MovementType = 'upper-isolation' | 'upper-compound' | 'lower-body' | 'full-body' | 'unknown';
-
-/** Classify exercise into a movement type for pattern matching */
-function getExerciseMovementType(exercise: ExerciseConfig): MovementType {
-  const primaryJoint = getPrimaryJointName(exercise).toLowerCase();
-  const category = exercise.category;
-
-  // Physio/rehab and yoga are too varied to police
-  if (category === 'physio-rehab' || category === 'yoga-mobility') {
-    return 'full-body';
-  }
-
-  // Lower body exercises
-  if (
-    category === 'lower-body-strength' ||
-    primaryJoint.includes('knee') ||
-    primaryJoint.includes('hip') ||
-    primaryJoint.includes('ankle')
-  ) {
-    return 'lower-body';
-  }
-
-  // Upper body: decided by primary joint, not category
-  if (
-    primaryJoint.includes('elbow') ||
-    primaryJoint.includes('wrist') ||
-    primaryJoint.includes('shoulder')
-  ) {
-    const goldenKeys = Object.keys(exercise.goldenRanges).map((k) => k.toLowerCase());
-    const hasShoulderRange = goldenKeys.some((k) => k.includes('shoulder'));
-    const hasMultipleJoints = goldenKeys.length > 2;
-    if (primaryJoint.includes('shoulder') || hasShoulderRange || hasMultipleJoints) {
-      return 'upper-compound';
-    }
-    return 'upper-isolation';
-  }
-
-  return 'unknown';
-}
-
-/**
- * Compare observed joint-group movement against what the selected exercise expects.
- * Returns a user-facing reason if there is a clear mismatch, otherwise null.
- */
-function detectExerciseMismatch(
-  groupVariance: Record<string, number>,
-  exercise: ExerciseConfig,
-): string | null {
-  const expected = getExerciseMovementType(exercise);
-  if (expected === 'unknown' || expected === 'full-body') return null;
-
-  const g = (k: string) => groupVariance[k] || 0;
-  const lower = Math.max(g('hips'), g('knees'), g('ankles'));
-  const upper = Math.max(g('shoulders'), g('elbows'), g('wrists'));
-
-  // Upper-body exercise but legs are clearly moving (e.g. curl -> squat)
-  if (
-    (expected === 'upper-isolation' || expected === 'upper-compound') &&
-    lower > LOWER_BODY_MOVING &&
-    lower > upper
-  ) {
-    return `You're doing a leg exercise, not ${exercise.name}. Keep your legs still.`;
-  }
-
-  // Lower-body exercise but legs are barely moving while arms are
-  if (expected === 'lower-body' && upper > UPPER_BODY_MOVING && lower < LOWER_BODY_STILL_THRESHOLD) {
-    return `You're doing an arm exercise, not ${exercise.name}. Use your legs.`;
-  }
-
-  return null;
 }

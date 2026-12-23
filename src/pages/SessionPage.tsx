@@ -153,8 +153,8 @@ export function SessionPage() {
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       {/* Header */}
-      <header className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div className="flex items-center gap-3">
+      <header className="flex items-center justify-between border-b border-border px-4 py-2 sm:py-3" id="session-header">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate('/')} className="btn-icon-sm">
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -164,8 +164,8 @@ export function SessionPage() {
             </div>
             <span className="font-display text-lg font-bold">FitAI</span>
           </div>
-          <Separator orientation="vertical" className="h-6" />
-          <span className="text-body font-medium">{exercise.name}</span>
+          <Separator orientation="vertical" className="h-6 hidden sm:block" />
+          <span className="hidden sm:block text-body font-medium">{exercise.name}</span>
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -230,7 +230,7 @@ export function SessionPage() {
       {/* Main — split layout */}
       <main className="flex min-h-0 flex-1 relative">
         {/* Camera — Full width on mobile, 70% on desktop */}
-        <div className="relative flex w-full lg:w-[70%] items-center justify-center bg-black">
+        <div className="relative flex w-full lg:w-[70%] items-center justify-center bg-black lg:min-h-0">
           <video
             ref={videoRef}
             className={cn('h-full w-full object-cover', facingMode === 'user' && '-scale-x-100')}
@@ -309,18 +309,6 @@ export function SessionPage() {
         <AnimatePresence mode="wait">
           {showPanel && (
             <>
-              {/* Mobile bottom sheet trigger */}
-              <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40">
-                <motion.button
-                  onClick={() => setShowPanel(true)}
-                  className="w-full btn-primary-lg justify-center gap-2 border-t border-border bg-background"
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <Activity className="h-5 w-5" aria-hidden="true" />
-                  Show Coaching Panel
-                </motion.button>
-              </div>
-
               {/* Panel - Desktop sidebar / Mobile bottom sheet */}
               <motion.div
                 initial={{ x: '100%' }}
@@ -330,13 +318,15 @@ export function SessionPage() {
                 className={cn(
                   'flex flex-col overflow-y-auto bg-background',
                   'lg:w-[30%] lg:flex lg:static lg:z-auto',
-                  'fixed bottom-0 left-0 right-0 top-[var(--header-height, 60px)] lg:top-auto z-50 lg:shadow-none shadow-2xl border-l border-border lg:border-l lg:border-border'
+                  'fixed bottom-0 left-0 right-0 top-[56px] lg:top-auto z-50 lg:shadow-none shadow-2xl border-l border-border lg:border-l lg:border-border'
                 )}
-                style={{ maxHeight: 'calc(100vh - 60px)' }}
+                style={{
+                  maxHeight: 'calc(100vh - 56px)'
+                }}
               >
                 <div className="flex h-full flex-col">
                   {/* Panel header - mobile only */}
-                  <div className="lg:hidden flex items-center justify-between p-4 border-b border-border">
+                  <div className="lg:hidden flex items-center justify-between p-4 border-b border-border sticky top-0 bg-background/95 backdrop-blur z-10">
                     <h3 className="font-display text-lg font-bold">Coaching</h3>
                     <Button variant="ghost" size="icon" onClick={() => setShowPanel(false)} className="btn-icon-sm">
                       <X className="h-5 w-5" />
@@ -371,6 +361,20 @@ export function SessionPage() {
                 onClick={() => setShowPanel(false)}
               />
             </>
+          )}
+
+          {/* Mobile bottom sheet trigger - shows when panel is closed */}
+          {!showPanel && (
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+              <motion.button
+                onClick={() => setShowPanel(true)}
+                className="w-full btn-primary-lg justify-center gap-2 border-t border-border bg-background"
+                whileTap={{ scale: 0.98 }}
+              >
+                <Activity className="h-5 w-5" aria-hidden="true" />
+                Show Coaching Panel
+              </motion.button>
+            </div>
           )}
         </AnimatePresence>
       </main>

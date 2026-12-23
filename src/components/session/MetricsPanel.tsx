@@ -48,12 +48,12 @@ export function MetricsPanel() {
         </CardHeader>
         <CardContent className="relative z-10">
           <div className="flex flex-col items-center">
-            <p className="font-display text-6xl font-bold tabular-nums text-foreground">
+            <p className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold tabular-nums text-foreground">
               {isSetComplete && !isSessionComplete
                 ? (
                   <span className="relative">
                     {repsInCurrentSet}
-                    <RotateCcw className="absolute -top-2 -right-2 h-5 w-5 text-primary/60 animate-spin" />
+                    <RotateCcw className="absolute -top-2 -right-2 h-4 w-4 sm:h-5 sm:w-5 text-primary/60 animate-spin" />
                   </span>
                 )
                 : repsInCurrentSet}
@@ -85,7 +85,7 @@ export function MetricsPanel() {
         </CardHeader>
         <CardContent>
           <div className="flex items-baseline gap-2 mb-2">
-            <p className={cn('font-display text-4xl font-bold tabular-nums', scoreColor)}>
+            <p className={cn('font-display text-3xl sm:text-4xl font-bold tabular-nums', scoreColor)}>
               {status === 'active' ? currentFormScore : '--'}
             </p>
             <div className="flex items-center gap-1 text-caption text-muted-foreground">
@@ -111,7 +111,7 @@ export function MetricsPanel() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="font-mono text-2xl font-bold tabular-nums text-foreground">
+          <p className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-foreground">
             {formatTime(elapsed)}
           </p>
         </CardContent>
